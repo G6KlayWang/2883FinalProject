@@ -154,6 +154,7 @@ Full training remains unlaunched. A future production receipt must contain
 `permission:"full-df-training"`, exact `code_revision`, `recipe_digest` printed by
 plan mode, and `run_ids:["A-seed0","B-seed0","C-seed0","A-seed1","B-seed1","C-seed1"]`.
 Only explicit `--execute --authorization PATH` launches that six-run queue.
+Production supports 1..4 distinct leased GPU UUIDs; smoke remains exactly3.
 One job/GPU, refill a freed leased slot with the next pending declared run;
 startup hashing is staggered by ready handshakes. Resume adds `--resume` and keeps
 each run's original DF GPU UUID. Failure requests graceful stops of owned jobs,

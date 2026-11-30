@@ -348,8 +348,15 @@ def main() -> None:
         parser.error(
             "Smoke is one explicit fresh bounded sequence, never production/retry"
         )
-    if not args.gpu_uuids or len(args.gpu_uuids) != 3:
-        parser.error("Provide exactly three leased GPU UUIDs")
+    gpu_count = len(args.gpu_uuids or [])
+    if (
+        (args.smoke and gpu_count != 3)
+        or (not args.smoke and not 1 <= gpu_count <= 4)
+        or len(set(args.gpu_uuids or [])) != gpu_count
+    ):
+        parser.error(
+            "Smoke requires exactly 3 distinct GPU UUIDs; production requires 1..4"
+        )
     verify_source(args.code_revision)
     configure(config)
     if not args.smoke:
