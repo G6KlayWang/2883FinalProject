@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "selection_seed": 20261130,
   "pilot_seed": 20261201,
   "planner_seed": 20261130,
@@ -14,5 +14,6 @@
   "stabilization_level": 10,
   "matched_estimate_limit_seconds": 3600,
   "maximum_clip_fraction": 0.5,
-  "training_revision": "cd3ced5140fd7a14b696bac8d6e17d46bc7d3e7b"
+  "training_revision": "cd3ced5140fd7a14b696bac8d6e17d46bc7d3e7b",
+  "guidance_at_current_999": "plain-DDIM-no-guidance"
 }

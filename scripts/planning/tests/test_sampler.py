@@ -68,8 +68,8 @@ class SamplerTests(unittest.TestCase):
         # The guided step must reconstruct x0 from its adjusted noise, not keep raw x0.
         x = torch.ones(1, 2, 138)
         x[:, 0, 10:] = 3
-        current = torch.tensor([[-1, 999]])
-        following = torch.tensor([[-1, 979]])
+        current = torch.tensor([[-1, 979]])
+        following = torch.tensor([[-1, 959]])
         adjusted, norm = sampler.guided_step(
             model, schedule, x, current, following, goal, guided=True
         )
@@ -98,3 +98,29 @@ class SamplerTests(unittest.TestCase):
         expected = alpha_next.sqrt() * new_x0 + (1 - alpha_next).sqrt() * adjusted_noise
         expected = torch.where((current == following)[..., None], x, expected)
         torch.testing.assert_close(adjusted, expected)
+
+    def test_highest_level_is_exact_plain_but_979_retains_shared_guidance(self):
+        sampler = importlib.import_module("scripts.planning.sampler")
+        from scripts.df.diffusion import DiffusionSchedule
+
+        schedule = DiffusionSchedule()
+
+        class CoupledModel(torch.nn.Module):
+            def forward(self, value, levels):
+                return value * 0.0001 + value.cumsum(dim=1) * 0.00001
+
+        model = CoupledModel()
+        value = torch.linspace(-2, 2, 3 * 138).reshape(1, 3, 138)
+        current = torch.tensor([[-1, 999, 979]])
+        following = torch.tensor([[-1, 979, 959]])
+        goal = torch.ones(128)
+        guided, norm = sampler.guided_step(
+            model, schedule, value, current, following, goal, guided=True
+        )
+        plain, _ = sampler.guided_step(
+            model, schedule, value, current, following, goal, guided=False
+        )
+        self.assertGreater(norm, 0)
+        torch.testing.assert_close(guided[:, 1], plain[:, 1], rtol=0, atol=0)
+        self.assertGreater((guided[:, 2] - plain[:, 2]).abs().max().item(), 0)
+        torch.testing.assert_close(guided[:, 0], value[:, 0], rtol=0, atol=0)

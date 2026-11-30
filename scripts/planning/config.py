@@ -8,7 +8,7 @@ from scripts.encoders.artifacts import identity_digest
 
 @dataclass(frozen=True)
 class PlanningConfig:
-    version: int = 1
+    version: int = 2
     selection_seed: int = 20261130
     pilot_seed: int = 20261201
     planner_seed: int = 20261130
@@ -19,6 +19,7 @@ class PlanningConfig:
     candidates: int = 16
     blocks: int = 10
     guidance_scale: float = 1.0
+    guidance_at_current_999: str = "plain-DDIM-no-guidance"
     sampling_steps: int = 50
     stabilization_level: int = 10
     matched_estimate_limit_seconds: int = 3600

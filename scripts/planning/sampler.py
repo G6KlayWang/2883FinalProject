@@ -52,12 +52,17 @@ def guided_step(
             if not torch.isfinite(gradient).all():
                 raise FloatingPointError("Nonfinite planning guidance gradient")
             max_gradient = float(gradient.detach().norm(dim=-1).max())
-            noise = noise + (1 - alpha_next).sqrt() * gradient
-            # Upstream recomputes x0 after the noise correction.
-            x_start = (
+            # Recipev2: avoid highest-level amplification with the actual plain path.
+            apply_guidance = (current != 999)[..., None]
+            noise = torch.where(
+                apply_guidance, noise + (1 - alpha_next).sqrt() * gradient, noise
+            )
+            # Lower levels retain upstream's adjusted-noise reconstruction.
+            guided_x_start = (
                 schedule.sqrt_recip[labels][..., None] * value
                 - schedule.sqrt_recipm1[labels][..., None] * noise
             )
+            x_start = torch.where(apply_guidance, guided_x_start, x_start)
         updated = alpha_next.sqrt() * x_start + (1 - alpha_next).sqrt() * noise
         updated = torch.where((current == following)[..., None], original, updated)
     if not torch.isfinite(updated).all():

@@ -35,7 +35,26 @@ after raw inspection; this is not a preregistered or exhaustive parity claim.
 Direct midstate resets drift and are disallowed. Feature-space render parity
 remains unmeasured and is not a gate. Historical converter provenance is unresolved.
 
-## Freeze tasks before model evaluation
+## Recipe version2: shared highest-level numerical repair
+
+The original16fed937 pilot and its one-replan diagnostic are retained unchanged.
+That diagnostic showed finite inputs/x0/return but nonfinite input gradient after
+large input growth from highest-level guidance. Version2 uses the actual plain
+DDIM modelx0/noise path for tokens whose current label is999. Other labels retain
+upstream guidance and adjusted-noise x0 reconstruction, with g=1 unchanged.
+The shared objective, tasks, seeds, candidates, model checkpoints and schedule
+remain fixed. This is a declared common protocol amendment, not a proven completed
+pilot or a claim that all backward numerical hazards are resolved. No retuning.
+
+For this continuation, **do not regenerate tasks**. Operations creates a fresh
+copy of the original task directory, leaves all PNG bytes/scopes/bounds/source/
+simulator unchanged, and rebinds only evaluation code revision and recipe digest,
+with explicit original task hash/source/recipe provenance. Original tasks remain
+immutable. The source's strict task identity checks are unchanged. Run one fresh
+six-model pilot after review; any further failure is a blocker, not a ladder.
+
+## Initial task preparation (already completed)
+
 
 Set `PY` to the isolated Python executable and `NEW` to the reviewed clean checkout
 revision. Paths below are arguments, not shell defaults. Run from that checkout.
@@ -126,7 +145,8 @@ frames, W<=10, first retained action slot zero. The guided joint action+feature
 sampler uses55 pyramid rows/54 transitions,50 actual decreases per future token,
 DDIM eta0, stabilization9 (level10 convention), initial noise clamp20 and16 candidates.
 Return is terminal-only `-.5*sum((feature-goal)**2)`, guidance1 through predictedx0.
-As upstream, adjusted noise is used to reconstructx0 before DDIM and unchanged tokens
+For current labels below999, adjusted noise is used to reconstructx0 before DDIM;
+label999 keeps the original plain x0/noise exactly. Unchanged tokens
 are restored. Select smallest final terminal distance, de-normalize the first
 five-action block with the shared2D scale and clip to frozen TRAIN min/max. Execute
 five simulator actions and replan, ten blocks without early stopping. CPU noise
