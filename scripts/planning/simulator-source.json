@@ -1,0 +1,17 @@
+{
+  "revision": "21446f1ede6d5284e981bd7b47f432b994e6d812",
+  "repository": "https://github.com/galilai-group/stable-worldmodel",
+  "files": {
+    "stable_worldmodel/spaces.py": "69e583dd06fa754e226f2430d4ff459e2dc8d7534fdb27cf7f9f5921bdec8018",
+    "stable_worldmodel/utils.py": "f284af1448ae5dab67b6afb1da13c8a6897fe90d7f7e7a4a6f17d8dc7ad0c28d",
+    "stable_worldmodel/envs/utils.py": "2e5d98a5c13227cba6f5574bf72b6eab149ee5b3783df0481b8d240f34047f56",
+    "stable_worldmodel/envs/pusht/env.py": "6b71f441a72ae94e631fc80c756717e8c5b229b964a9b197e2962675fae6f864"
+  },
+  "dependencies": {
+    "pymunk": "7.2.0",
+    "pygame": "2.6.1",
+    "gymnasium": "1.2.3",
+    "opencv-python-headless": "4.11.0.86",
+    "shapely": "2.1.2"
+  }
+}
