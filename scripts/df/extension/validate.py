@@ -19,7 +19,12 @@ from scripts.df.extension.continuation import (
     TARGET_UPDATES,
     validate_extension_checkpoint,
 )
-from scripts.df.extension.provenance import RUN_IDS, verify_extension_source
+from scripts.df.extension.provenance import (
+    EXTENSION_TRAINING_REVISION,
+    RUN_IDS,
+    validate_split_compatible_dataset_identity,
+    verify_extension_source,
+)
 from scripts.df.model import CausalTransformer
 from scripts.df.runtime import configure, gpu_ownership
 from scripts.encoders.checkpoints import load_checkpoint
@@ -65,17 +70,17 @@ def main() -> None:
         state, extension_identity = validate_extension_checkpoint(
             args.checkpoint,
             run_id=args.run_id,
-            code_revision=args.code_revision,
+            code_revision=EXTENSION_TRAINING_REVISION,
             assets_sha256=sha256_file(args.assets),
             config=extension_config,
         )
-        if (
-            extension_identity["update"] != TARGET_UPDATES
-            or state["identity"]["dataset"] != dataset.identity
-        ):
+        if extension_identity["update"] != TARGET_UPDATES:
             raise ValueError(
                 "Known-action validation requires the bound 200k checkpoint"
             )
+        validate_split_compatible_dataset_identity(
+            state["identity"]["dataset"], dataset.identity
+        )
         probe_path = Path(dataset_run["probe"]["path"])
         if (
             sha256_file(probe_path / "manifest.json")
@@ -109,7 +114,8 @@ def main() -> None:
         report.update(
             status="fixed-known-action-validation-200k",
             run_id=args.run_id,
-            code_revision=args.code_revision,
+            code_revision=EXTENSION_TRAINING_REVISION,
+            evaluation_code_revision=args.code_revision,
             checkpoint_update=TARGET_UPDATES,
             checkpoint_sha256=extension_identity["checkpoint_sha256"],
             parent_checkpoint_sha256=extension_identity["parent_checkpoint_sha256"],

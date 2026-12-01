@@ -19,7 +19,11 @@ from scripts.df.extension.continuation import (
     ExtensionConfig,
     validate_extension_checkpoint,
 )
-from scripts.df.extension.provenance import verify_extension_source
+from scripts.df.extension.provenance import (
+    EXTENSION_TRAINING_REVISION,
+    validate_split_compatible_dataset_identity,
+    verify_extension_source,
+)
 from scripts.df.model import CausalTransformer
 from scripts.df.runtime import configure, gpu_ownership
 from scripts.encoders.environment import environment_record
@@ -127,12 +131,13 @@ def main() -> None:
         state, extension_identity = validate_extension_checkpoint(
             args.checkpoint,
             run_id=args.run_id,
-            code_revision=args.code_revision,
+            code_revision=EXTENSION_TRAINING_REVISION,
             assets_sha256=assets_sha256,
             config=extension_config,
         )
-        if state["identity"]["dataset"] != dataset.identity:
-            raise ValueError("Extension checkpoint dataset identity changed")
+        validate_split_compatible_dataset_identity(
+            state["identity"]["dataset"], dataset.identity
+        )
         model = CausalTransformer(
             width=base_config.width,
             layers=base_config.layers,
@@ -167,7 +172,7 @@ def main() -> None:
         try:
             training_identity = {
                 "checkpoint_sha256": extension_identity["checkpoint_sha256"],
-                "training_revision": args.code_revision,
+                "training_revision": EXTENSION_TRAINING_REVISION,
                 "training_identity": state["identity"],
                 "training_ledger_sha256": extension_identity["ledger_sha256"],
             }
@@ -200,6 +205,7 @@ def main() -> None:
             )
             report.update(
                 evaluation_code_revision=args.code_revision,
+                extension_training_revision=EXTENSION_TRAINING_REVISION,
                 extension_checkpoint_update=extension_identity["update"],
                 extension_parent_checkpoint_sha256=extension_identity[
                     "parent_checkpoint_sha256"

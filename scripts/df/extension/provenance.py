@@ -9,6 +9,7 @@ from scripts.df.extension.continuation import ExtensionConfig
 
 PARENT_TRAINING_REVISION = "cd3ced5140fd7a14b696bac8d6e17d46bc7d3e7b"
 RANKING_REVISION = "8a9c4b0efd182c7a516eccb9c1cda3650d4f74f6"
+EXTENSION_TRAINING_REVISION = "82472474de1e62b3ff0b5e754fc1c4777036868a"
 RUN_IDS = ("A-seed0", "B-seed0", "C-seed0")
 
 
@@ -54,6 +55,31 @@ def verify_extension_source(revision: str) -> None:
         raise ValueError("Existing ranking source changed for the extension")
     if _changed_paths(RANKING_REVISION, revision, ["scripts/planning"]):
         raise ValueError("Existing planning helpers changed for the extension")
+
+
+def validate_split_compatible_dataset_identity(
+    training_identity: dict, evaluation_identity: dict
+) -> None:
+    """Bind validation windows to the training normalizer without equating splits."""
+    if (
+        not isinstance(training_identity, dict)
+        or not isinstance(evaluation_identity, dict)
+        or training_identity.get("split") != "train"
+        or evaluation_identity.get("split") != "validation"
+    ):
+        raise ValueError("Expected training-split and validation-split identities")
+
+    training_normalizer = training_identity.get("normalizer_digest")
+    evaluation_normalizer = evaluation_identity.get("normalizer_digest")
+    if (
+        not isinstance(training_normalizer, str)
+        or not training_normalizer
+        or not isinstance(evaluation_normalizer, str)
+        or not evaluation_normalizer
+    ):
+        raise ValueError("Training and validation normalizer digests are required")
+    if training_normalizer != evaluation_normalizer:
+        raise ValueError("Training and validation normalizer digests differ")
 
 
 def validate_extension_authorization(
