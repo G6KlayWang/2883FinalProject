@@ -95,7 +95,7 @@ def assess_training_features(
         raise ValueError(
             "Intermediate/diagnostic smoke checkpoints cannot enter candidate eligibility"
         )
-    if arm not in ("A", "B", "C", "Aprime"):
+    if arm not in ("A", "B", "C", "Aprime", "D", "E", "G"):
         raise ValueError("Unknown gate arm")
     settings = GatePolicy.from_dict(policy)
     c_settings = CTransformPolicy.from_dict(c_policy)

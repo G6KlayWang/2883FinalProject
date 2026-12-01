@@ -126,3 +126,52 @@ class LossTests(unittest.TestCase):
         second = torch.tensor([[-0.5, 0.25], [1.0, -0.25]], dtype=torch.float64)
         statistic = self.losses.sigreg(first, second, torch.eye(2, dtype=torch.float64))
         self.assertAlmostEqual(statistic.item(), 0.2932515951892816, places=8)
+
+    def test_encoder003_targets_have_expected_cpu_moments(self):
+        generator = torch.Generator().manual_seed(3003)
+        count, dimensions = 100_000, 128
+        direction = torch.randn(dimensions, generator=generator)
+        direction /= direction.norm()
+
+        for (
+            arm,
+            coordinate_reference,
+            projection_reference,
+            coordinate_tolerance,
+            projection_tolerance,
+        ) in (
+            ("D", 3.0, 3.0, 0.35, 0.35),
+            ("E", 22.2, 0.51, 6.0, 0.15),
+            ("G", -1.2, -0.03, 0.12, 0.08),
+        ):
+            target = self.losses.sample_target((count, dimensions), arm, generator)
+            coordinate = target[:, 0]
+            projection = target @ direction
+            for values, expected, tolerance in (
+                (coordinate, coordinate_reference, coordinate_tolerance),
+                (projection, projection_reference, projection_tolerance),
+            ):
+                centered = values - values.mean()
+                variance = centered.square().mean()
+                excess = centered.pow(4).mean() / variance.square() - 3
+                with self.subTest(arm=arm, expected=expected):
+                    self.assertLess(abs(values.mean().item()), 0.04)
+                    self.assertLess(abs(variance.item() - 1), 0.04)
+                    self.assertLess(abs(excess.item() - expected), tolerance)
+                    self.assertTrue(torch.isfinite(values).all())
+
+    def test_encoder003_losses_are_finite_and_deterministic(self):
+        rng = implementation("rng")
+        first = torch.randn(64, 128, generator=torch.Generator().manual_seed(4))
+        second = torch.randn(64, 128, generator=torch.Generator().manual_seed(5))
+        for arm in ("D", "E", "G"):
+            one = self.losses.encoder_loss(
+                first, second, arm, 10.0, rng.RandomStreams(7), "common"
+            )
+            two = self.losses.encoder_loss(
+                first, second, arm, 10.0, rng.RandomStreams(7), "common"
+            )
+            self.assertTrue(all(torch.isfinite(v) for v in one.values()))
+            self.assertEqual(one["total"].item(), two["total"].item())
+        with self.assertRaisesRegex(ValueError, "Unknown target"):
+            self.losses.sample_target((8, 4), "F", rng.RandomStreams(7)["targets"])

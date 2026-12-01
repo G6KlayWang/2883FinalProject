@@ -44,7 +44,17 @@ def sample_target(
         uniform = torch.rand(shape, generator=generator).mul(2).sub(1)
         magnitude = uniform.abs().clamp_max(1 - torch.finfo(uniform.dtype).eps)
         return -math.sqrt(0.5) * uniform.sign() * torch.log1p(-magnitude)
-    raise ValueError(f"Target sampler is defined only for A/B, got {arm!r}")
+    if arm == "D":
+        gaussian = torch.randn(shape, generator=generator)
+        radial = torch.empty(shape[0]).exponential_(1.0, generator=generator)
+        return gaussian * radial.sqrt().unsqueeze(1)
+    if arm == "E":
+        gamma = torch._standard_gamma(torch.full(shape, 2.0), generator=generator)
+        signs = torch.where(torch.rand(shape, generator=generator) < 0.5, -1.0, 1.0)
+        return gamma.square() * signs / math.sqrt(120.0)
+    if arm == "G":
+        return (2 * torch.rand(shape, generator=generator) - 1) * math.sqrt(3.0)
+    raise ValueError(f"Unknown target sampler arm {arm!r}")
 
 
 def sliced_wasserstein(
@@ -108,7 +118,7 @@ def encoder_loss(
     _validate_views(z1, z2)
     invariance = (z1 - z2).square().mean()
     terms = {"invariance": invariance}
-    if arm in ("A", "B"):
+    if arm in ("A", "B", "D", "E", "G"):
         directions = draw_directions(
             z1.shape[1], projections, streams["directions"]
         ).to(z1)

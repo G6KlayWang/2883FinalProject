@@ -373,6 +373,48 @@ accounting (M5); augmentation/label/cache throughput needs separately authorized
 profiling (M6); final test-set reporting needs new reviewed tooling after choices
 are locked (M7). Development entrypoints continue to refuse test rows.
 
+## ENCODER-003 stronger regularizers
+
+ENCODER-003 adds three fixed seed0 runs at rho10 while leaving the original
+candidate matrix unchanged: `D-rho10-seed0`, `E-rho10-seed0`, and
+`G-rho10-seed0`. The existing approved ArmA rho10 production config supplies
+all shared controls; `--candidate` resolves only those three exact IDs to their
+corresponding arms. Each report records the protocol and both addendum SHA-256
+values in `run_declaration` together with the target and its interpretation
+references. Arm F is withdrawn and has no run ID or loss implementation.
+
+The reviewed worker command is:
+
+```sh
+OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+CUDA_VISIBLE_DEVICES="$GPU_UUID" "$PY" -m scripts.encoders.train \
+  --config "$SOURCE/scripts/encoders/configs/production-approved.json" \
+  --candidate "$RUN_ID" --hdf5 "$HDF5" --manifest "$MANIFEST" \
+  --cache "$CACHE_ROOT/train-phase0" \
+  --output "$OUTPUT_ROOT/runs/$RUN_ID" \
+  --code-revision "$SOURCE_REVISION" --stop-at 30000 --progress off \
+  --ready-file "$OPERATIONS_ROOT/ready/$RUN_ID.json"
+```
+
+Use a fresh output root and the user-approved per-arm GPU UUID mapping. The
+outer coordinator owns durable logs and exit receipts; each worker writes
+`run_record.json`, `run_state.json`, `metrics.jsonl`, checkpoint files,
+`training_report.json`, and per-attempt started/report JSON under its run
+directory. Startup readiness binds the resolved config hash, code revision,
+GPU UUID, and restored update count. The report's `run_declaration` identifies
+the regularizer and fixed protocol references. G's product-uniform target has
+population coordinate excess kurtosis -1.2 and random-projection reference about
+-0.03; its batch-512 midpoint-quantile reference is -1.2 with variance 1.0.
+D/E batch-level order-statistic references are descriptive finite-batch values.
+
+The D target uses one exponential radial scale per sample; E samples independent
+signed squared Gamma(2,1) coordinates divided by sqrt(120); G samples independent
+uniform coordinates on [-sqrt(3), sqrt(3)]. All use the existing direction/target
+random streams. The only automatic stop conditions are the existing nonfinite
+loss, gradient, and updated-parameter
+guards or the configured model-time limit. Finite growing loss remains in the
+history for reporting and does not change the recipe.
+
 
 ## Reporting repair for the interrupted ba914f6 queue
 
