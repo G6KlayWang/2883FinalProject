@@ -21,6 +21,45 @@ def approved_config():
 
 
 class RunDeclarationTests(unittest.TestCase):
+    def test_encoder003_runs_bind_fixed_arms_recipe_and_protocols(self):
+        runs = implementation("runs")
+        base = approved_config()
+        for arm in ("D", "E", "G"):
+            run_id = f"{arm}-rho10-seed0"
+            resolved, declaration = runs.resolve_run(
+                base, candidate=run_id, selection_report=None
+            )
+            self.assertEqual((resolved.arm, resolved.rho, resolved.seed), (arm, 10, 0))
+            self.assertEqual(declaration["protocol"], "ENCODER-003")
+            self.assertEqual(
+                declaration["protocol_sha256"], runs.ENCODER003_PROTOCOL_SHA256
+            )
+            self.assertEqual(
+                declaration["protocol_addendum_sha256"],
+                runs.ENCODER003_ADDENDUM_SHA256,
+            )
+            self.assertEqual(
+                declaration["protocol_addendum_2_sha256"],
+                runs.ENCODER003_ADDENDUM_2_SHA256,
+            )
+            if arm == "G":
+                self.assertEqual(
+                    declaration["kurtosis_reference"][
+                        "batch512_midpoint_quantile_coordinate"
+                    ],
+                    -1.2,
+                )
+        with self.assertRaisesRegex(ValueError, "base config"):
+            runs.resolve_run(
+                RunConfig.from_dict({**base.to_dict(), "rho": 2.5}),
+                candidate="D-rho10-seed0",
+                selection_report=None,
+            )
+        with self.assertRaisesRegex(ValueError, "Unknown candidate"):
+            runs.resolve_run(base, candidate="D-rho2.5-seed0", selection_report=None)
+        with self.assertRaisesRegex(ValueError, "Unknown candidate"):
+            runs.resolve_run(base, candidate="F-rho10-seed0", selection_report=None)
+
     def test_only_explicit_declared_first_seed_candidate_can_execute(self):
         runs = implementation("runs")
         config = approved_config()

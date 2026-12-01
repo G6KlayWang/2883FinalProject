@@ -10,7 +10,8 @@ import torch
 from scripts.data.file_io import sha256_file, write_json_new
 from scripts.encoders.checkpoints import parameter_digest, replace_json
 from scripts.encoders.config import load_config
-from scripts.encoders.runs import resolve_run
+from scripts.encoders.recipe import load_approved_recipe
+from scripts.encoders.runs import ENCODER003_RUNS, resolve_run
 from scripts.encoders.environment import environment_record
 from scripts.encoders.inputs import open_images
 from scripts.encoders.model import build_encoder
@@ -43,7 +44,8 @@ def main() -> None:
     parser.add_argument("--finalize-only", action="store_true")
     parser.add_argument("--stop-at", type=int)
     parser.add_argument(
-        "--candidate", help="Declared first-seed run_id from the fixed run matrix"
+        "--candidate",
+        help="Declared first-seed matrix ID or fixed ENCODER-003 run ID",
     )
     parser.add_argument(
         "--selection-report",
@@ -68,13 +70,22 @@ def main() -> None:
     receipt = load_succession(args.succession_receipt, args.code_revision)
     if args.finalize_only and not args.resume:
         parser.error("--finalize-only requires --resume")
-    config = load_config(args.config)
+    if args.candidate in ENCODER003_RUNS:
+        approval = Path(__file__).parent / "configs/recipe-approval.json"
+        config = load_approved_recipe(args.config, approval)
+    else:
+        config = load_config(args.config)
     selection_report = (
         json.loads(args.selection_report.read_text()) if args.selection_report else None
     )
     config, declaration = resolve_run(
         config, candidate=args.candidate, selection_report=selection_report
     )
+    if (
+        declaration.get("protocol") == "ENCODER-003"
+        and args.output.name != declaration["run_id"]
+    ):
+        raise ValueError("ENCODER-003 output directory must be named for its run ID")
     stop_at = config.stop_update(args.stop_at)
     config.require_execution_approval()
     if config.profile == "smoke" and not args.output.name.startswith("diagnostic-"):
@@ -173,6 +184,7 @@ def main() -> None:
         finally:
             progress.close()
         report = {
+            "run_declaration": declaration,
             "status": (
                 "stopped"
                 if stop()

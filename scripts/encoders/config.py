@@ -138,6 +138,9 @@ class RunConfig:
             "B",
             "C",
             "Aprime",
+            "D",
+            "E",
+            "G",
         ):
             raise ValueError("Unknown profile or arm")
         if self.recipe_status not in ("diagnostic", "proposed", "approved"):
@@ -204,7 +207,10 @@ class RunConfig:
                 raise ValueError(
                     "Production permits seed0 candidates and A/B/C seed1 repeats only"
                 )
-            if self.arm != "Aprime" and self.rho not in self.grids[self.arm]:
+            if self.arm in ("D", "E", "G"):
+                if self.seed != 0 or self.rho != 10.0:
+                    raise ValueError("ENCODER-003 arms require seed0 and rho10")
+            elif self.arm != "Aprime" and self.rho not in self.grids[self.arm]:
                 raise ValueError("Production weight must belong to its declared grid")
         validate_augmentation(self.augment)
         if self.profile == "smoke":
