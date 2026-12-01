@@ -14,6 +14,7 @@ ALLOWED_DELTA = {
     "scripts/ranking/horizon_evaluate.py",
     "scripts/ranking/horizon_summarize.py",
     "scripts/ranking/horizon_provenance.py",
+    "scripts/df/extension/planning_evaluate.py",
 }
 
 
