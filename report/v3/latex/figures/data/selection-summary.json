@@ -1,0 +1,358 @@
+{
+  "_provenance": {
+    "source": "results/benchmark.json",
+    "description": "Selected success counts for the three selection horizons."
+  },
+  "parity_passed": true,
+  "runs": {
+    "A-seed0": {
+      "ranking": {
+        "1": {
+          "DF_200k_reference": {
+            "predicted_selection_among_63": {
+              "success_count": 7,
+              "tasks": 54
+            }
+          },
+          "families": 9,
+          "predicted_selection_among_63": {
+            "success_count": 33,
+            "tasks": 54
+          },
+          "tasks": 54,
+          "true_feature_selection_among_63": {
+            "success_count": 47,
+            "tasks": 54
+          }
+        },
+        "2": {
+          "DF_200k_reference": {
+            "predicted_selection_among_63": {
+              "success_count": 2,
+              "tasks": 54
+            }
+          },
+          "families": 9,
+          "predicted_selection_among_63": {
+            "success_count": 19,
+            "tasks": 54
+          },
+          "tasks": 54,
+          "true_feature_selection_among_63": {
+            "success_count": 33,
+            "tasks": 54
+          }
+        },
+        "5": {
+          "DF_200k_reference": {
+            "predicted_selection_among_63": {
+              "success_count": 3,
+              "tasks": 54
+            }
+          },
+          "families": 9,
+          "predicted_selection_among_63": {
+            "success_count": 11,
+            "tasks": 54
+          },
+          "tasks": 54,
+          "true_feature_selection_among_63": {
+            "success_count": 21,
+            "tasks": 54
+          }
+        }
+      }
+    },
+    "B-seed0": {
+      "ranking": {
+        "1": {
+          "DF_200k_reference": {
+            "predicted_selection_among_63": {
+              "success_count": 12,
+              "tasks": 54
+            }
+          },
+          "families": 9,
+          "predicted_selection_among_63": {
+            "success_count": 31,
+            "tasks": 54
+          },
+          "tasks": 54,
+          "true_feature_selection_among_63": {
+            "success_count": 48,
+            "tasks": 54
+          }
+        },
+        "2": {
+          "DF_200k_reference": {
+            "predicted_selection_among_63": {
+              "success_count": 2,
+              "tasks": 54
+            }
+          },
+          "families": 9,
+          "predicted_selection_among_63": {
+            "success_count": 20,
+            "tasks": 54
+          },
+          "tasks": 54,
+          "true_feature_selection_among_63": {
+            "success_count": 32,
+            "tasks": 54
+          }
+        },
+        "5": {
+          "DF_200k_reference": {
+            "predicted_selection_among_63": {
+              "success_count": 3,
+              "tasks": 54
+            }
+          },
+          "families": 9,
+          "predicted_selection_among_63": {
+            "success_count": 7,
+            "tasks": 54
+          },
+          "tasks": 54,
+          "true_feature_selection_among_63": {
+            "success_count": 20,
+            "tasks": 54
+          }
+        }
+      }
+    },
+    "C-seed0": {
+      "ranking": {
+        "1": {
+          "DF_200k_reference": {
+            "predicted_selection_among_63": {
+              "success_count": 5,
+              "tasks": 54
+            }
+          },
+          "families": 9,
+          "predicted_selection_among_63": {
+            "success_count": 11,
+            "tasks": 54
+          },
+          "tasks": 54,
+          "true_feature_selection_among_63": {
+            "success_count": 31,
+            "tasks": 54
+          }
+        },
+        "2": {
+          "DF_200k_reference": {
+            "predicted_selection_among_63": {
+              "success_count": 3,
+              "tasks": 54
+            }
+          },
+          "families": 9,
+          "predicted_selection_among_63": {
+            "success_count": 5,
+            "tasks": 54
+          },
+          "tasks": 54,
+          "true_feature_selection_among_63": {
+            "success_count": 23,
+            "tasks": 54
+          }
+        },
+        "5": {
+          "DF_200k_reference": {
+            "predicted_selection_among_63": {
+              "success_count": 2,
+              "tasks": 54
+            }
+          },
+          "families": 9,
+          "predicted_selection_among_63": {
+            "success_count": 3,
+            "tasks": 54
+          },
+          "tasks": 54,
+          "true_feature_selection_among_63": {
+            "success_count": 20,
+            "tasks": 54
+          }
+        }
+      }
+    },
+    "D-seed0": {
+      "ranking": {
+        "1": {
+          "DF_200k_reference": {
+            "predicted_selection_among_63": {
+              "success_count": 5,
+              "tasks": 54
+            }
+          },
+          "families": 9,
+          "predicted_selection_among_63": {
+            "success_count": 11,
+            "tasks": 54
+          },
+          "tasks": 54,
+          "true_feature_selection_among_63": {
+            "success_count": 36,
+            "tasks": 54
+          }
+        },
+        "2": {
+          "DF_200k_reference": {
+            "predicted_selection_among_63": {
+              "success_count": 2,
+              "tasks": 54
+            }
+          },
+          "families": 9,
+          "predicted_selection_among_63": {
+            "success_count": 6,
+            "tasks": 54
+          },
+          "tasks": 54,
+          "true_feature_selection_among_63": {
+            "success_count": 31,
+            "tasks": 54
+          }
+        },
+        "5": {
+          "DF_200k_reference": {
+            "predicted_selection_among_63": {
+              "success_count": 1,
+              "tasks": 54
+            }
+          },
+          "families": 9,
+          "predicted_selection_among_63": {
+            "success_count": 5,
+            "tasks": 54
+          },
+          "tasks": 54,
+          "true_feature_selection_among_63": {
+            "success_count": 18,
+            "tasks": 54
+          }
+        }
+      }
+    },
+    "E-seed0": {
+      "ranking": {
+        "1": {
+          "DF_200k_reference": {
+            "predicted_selection_among_63": {
+              "success_count": 3,
+              "tasks": 54
+            }
+          },
+          "families": 9,
+          "predicted_selection_among_63": {
+            "success_count": 22,
+            "tasks": 54
+          },
+          "tasks": 54,
+          "true_feature_selection_among_63": {
+            "success_count": 46,
+            "tasks": 54
+          }
+        },
+        "2": {
+          "DF_200k_reference": {
+            "predicted_selection_among_63": {
+              "success_count": 1,
+              "tasks": 54
+            }
+          },
+          "families": 9,
+          "predicted_selection_among_63": {
+            "success_count": 8,
+            "tasks": 54
+          },
+          "tasks": 54,
+          "true_feature_selection_among_63": {
+            "success_count": 30,
+            "tasks": 54
+          }
+        },
+        "5": {
+          "DF_200k_reference": {
+            "predicted_selection_among_63": {
+              "success_count": 1,
+              "tasks": 54
+            }
+          },
+          "families": 9,
+          "predicted_selection_among_63": {
+            "success_count": 5,
+            "tasks": 54
+          },
+          "tasks": 54,
+          "true_feature_selection_among_63": {
+            "success_count": 20,
+            "tasks": 54
+          }
+        }
+      }
+    },
+    "G-seed0": {
+      "ranking": {
+        "1": {
+          "DF_200k_reference": {
+            "predicted_selection_among_63": {
+              "success_count": 4,
+              "tasks": 54
+            }
+          },
+          "families": 9,
+          "predicted_selection_among_63": {
+            "success_count": 25,
+            "tasks": 54
+          },
+          "tasks": 54,
+          "true_feature_selection_among_63": {
+            "success_count": 43,
+            "tasks": 54
+          }
+        },
+        "2": {
+          "DF_200k_reference": {
+            "predicted_selection_among_63": {
+              "success_count": 3,
+              "tasks": 54
+            }
+          },
+          "families": 9,
+          "predicted_selection_among_63": {
+            "success_count": 16,
+            "tasks": 54
+          },
+          "tasks": 54,
+          "true_feature_selection_among_63": {
+            "success_count": 33,
+            "tasks": 54
+          }
+        },
+        "5": {
+          "DF_200k_reference": {
+            "predicted_selection_among_63": {
+              "success_count": 4,
+              "tasks": 54
+            }
+          },
+          "families": 9,
+          "predicted_selection_among_63": {
+            "success_count": 7,
+            "tasks": 54
+          },
+          "tasks": 54,
+          "true_feature_selection_among_63": {
+            "success_count": 20,
+            "tasks": 54
+          }
+        }
+      }
+    }
+  },
+  "status": "completed"
+}

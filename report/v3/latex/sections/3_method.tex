@@ -1,0 +1,56 @@
+
+\section{Method}
+\label{sec:method}
+
+\emph{Main idea.} We vary the regularizer target of a frozen visual encoder, measure what
+each encoder learned, train an action-conditioned predictor on its features, and plan toward
+goal images (Figure~\ref{fig:method}). The planned study compared three encoders with a
+Diffusion Forcing predictor trained for 50{,}000 updates (Section~\ref{sec:planned}). Its
+results prompted a follow-up (Sections~\ref{sec:followup} and~\ref{sec:followupresults}).
+
+\emph{Encoders.} Every encoder is a ResNet-18 with an MLP projector to 128 dimensions,
+trained for 30{,}000 updates on 433{,}896 phase-0 PushT frames.
+The planned study has three arms. Arm A (Gaussian) and arm B (product Laplace) use a
+sliced-Wasserstein loss. A draws the target from an isotropic Gaussian and B from independent unit-variance Laplace
+coordinates. Arm C (moments only) uses VICReg variance and covariance terms with no shape
+target, followed by a training-fitted whitening transform. The regularizer weight of each arm
+was chosen from three values by validation pose-probe error, and A, B, C were trained with
+two encoder seeds. A SIGReg arm~\citep{lejepa} served as an encoder-only check for A.
+
+\emph{Predictor and planner.} Each frozen encoder receives one Diffusion Forcing (DF)
+predictor~\citep{diffusionforcing}, a causal transformer over tokens that join a normalized
+five-action block and the next feature, trained with one shared configuration (Appendix~\ref{app:predictors}). Section~\ref{sec:evaluation}
+describes the planner.
+
+\emph{Hardware.} Training used four rented NVIDIA RTX PRO 6000 GPUs. Each training run used one
+GPU.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/workflow.pdf}
+  \caption{Method and investigative sequence. Top: dotted arrows show which observations
+  prompted the next step, not a demonstrated cause. Middle: six frozen encoders (128-D cached features,
+  C whitened) feed two predictors. Diffusion Forcing
+  samples joint action--feature tokens with the actions held fixed, and the LeWorldModel-style
+  predictor maps up to three features and actions to the next feature. Both take normalized
+  five-action blocks and are evaluated on known-action prediction and fixed-pool ranking, with
+  true-feature goal distance as a reference. Bottom: closed-loop planning with both predictors.}
+  \Description{Workflow diagram. A top row of three boxes, linked by dotted arrows labeled
+  prompted: encoder checks and ablations, Diffusion Forcing diagnostics and longer training, and
+  the LeWorldModel-style predictor. Below, a box of six frozen encoders feeds a Diffusion Forcing
+  predictor and a deterministic LeWorldModel-style predictor, both feeding an evaluation box for
+  known-action prediction and fixed-pool ranking. A bottom box shows closed-loop planning,
+  guided diffusion for Diffusion Forcing and CEM for the LeWorldModel-style predictor, with an
+  arrow back to the encoders.}
+  \label{fig:method}
+\end{figure*}
+
+\emph{Expected results.} The original design stated four hypotheses about the Gaussian (A),
+product-Laplace (B), and moments-only (C) arms. H0 states that only the first two moments
+matter (A, B, C alike). H1 predicts that a Gaussian shape helps (A better than B and C with
+similar pose information). H2 predicts that any full distribution target helps (A and B alike,
+both better than C). H3 predicts that heavier tails help (B better than A). The design assumed
+each regularizer would reach its target with matched moments, and fixed in advance that a gap
+in prediction error would point to trajectory learning and equal prediction with unequal
+planning to the goal distance. The follow-up arms and
+the deterministic predictor had no stated expected direction. Table~\ref{tab:expected} sets each original expectation against the observation.

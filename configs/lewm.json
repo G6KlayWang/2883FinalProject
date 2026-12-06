@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "feature_dim": 128,
+  "history_size": 3,
+  "action_dim": 10,
+  "architecture": {
+    "depth": 6,
+    "heads": 16,
+    "dim_head": 64,
+    "mlp_dim": 2048,
+    "dropout": 0.1,
+    "emb_dropout": 0.0,
+    "action_smoothed_dim": 10,
+    "action_mlp_scale": 4,
+    "prediction_projection_hidden": 2048,
+    "prediction_projection_norm": "BatchNorm1d"
+  },
+  "data": {
+    "sequence_horizon": 3,
+    "frameskip": 5,
+    "stride": 1,
+    "train_split": "train",
+    "validation_split": "validation",
+    "sampling": "uniform-windows-per-epoch-shuffle-drop-last",
+    "train_windows_expected": 383295,
+    "validation_windows_expected": 18988,
+    "batch_size": 128
+  },
+  "optimizer": {
+    "name": "AdamW",
+    "learning_rate_peak": 5e-05,
+    "weight_decay": 0.001,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "epsilon": 1e-08,
+    "gradient_clip_norm": 1.0
+  },
+  "schedule": {
+    "name": "linear-warmup-cosine",
+    "warmup_fraction": 0.01,
+    "steps_per_epoch": 2994,
+    "epochs": 100,
+    "step_interval": "optimizer-update",
+    "end_learning_rate": 0.0
+  },
+  "precision": {
+    "train_autocast": "bfloat16",
+    "parameters_optimizer_and_loss": "float32",
+    "evaluation": "float32-model-eval",
+    "grad_scaler": false
+  },
+  "seed": 0,
+  "last_batch": "drop-incomplete",
+  "checkpoint": {
+    "resume_boundary": "saved-update",
+    "milestone_epochs": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      70,
+      80,
+      90,
+      100
+    ],
+    "evaluation_checkpoint": "step-299400.pt",
+    "validation_selection": false
+  }
+}

@@ -1,0 +1,30 @@
+
+\section{Discussion}
+\label{sec:discussion}
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \caption{Original expectations against observations.}
+  \label{tab:expected}
+  \begin{tabular}{@{}p{0.33\columnwidth}p{0.63\columnwidth}@{}}
+    \toprule
+    Expectation & Observation \\
+    \midrule
+    Targets reached, moments matched & Distinct shapes; D failed the gate; held-out moments drift in all arms \\
+    H0: A, B, C alike & Not adjudicated: C ranks worse but keeps less pose information and is whitened \\
+    H1: Gaussian best & Not established: A and B are close and change order across seeds and horizons \\
+    H2: A, B better than C & Resembles ranking results, not planning; confounded by C's information and whitening \\
+    H3: heavier tails help & Not established: no robust B-over-A advantage \\
+    Prediction gap explains planning gap & Planning low for every arm; weak predicted goal-distance ordering; cause not isolated \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\emph{Reading.} C, which has the weakest true-feature picks, has the highest median expert rank
+under both predictors at one and two blocks. Other orderings change with horizon and predictor
+(at five blocks, DF ranks E above A and the deterministic predictor ranks C above E).
+C and D also differ in whitening and covariance, and each arm has one seed, so this association
+does not separate shape from information. No robust general advantage of Gaussian over Laplace is
+established, although individual directional differences exist.

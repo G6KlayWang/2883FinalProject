@@ -1,0 +1,12 @@
+LeJEPA regularizes self-supervised features toward an isotropic Gaussian. The paper argues that it is optimal under analysis of probes on static embeddings.
+I would like to investigate whether the shape of a frozen encoder's features matters for action-conditioned
+latent prediction and goal-image planning on the PushT task. We train six
+encoders sharing architecture, data, and budget but differing in their regularizer, check what they learn and diagnose a matched Diffusion Forcing and LeWorldModel-style predictor as a complement.
+The six encoders produce distinct feature shapes and vary in how much pose information the features keep. Diffusion Forcing planning succeeds in 4 to 11 of 54 tasks across encoders and training
+budgets, with no reliable ordering of encoders. Ranking candidate action sequences by goal distance on the true future
+features places the expert sequence first, but on single-sample Diffusion Forcing predictions 25 actions ahead, the expert ranks barely better than chance.
+After replacing the Diffusion Forcing predictor with a LeWorldModel-style predictor,
+the deterministic predictor ranks the expert near the top
+for three encoders and selects goal-reaching sequences more often for all six, without
+recovering a reliable long-horizon ordering. These current results
+could not show a significant advantage for the Gaussian target, and the effect of feature shape remains unresolved.

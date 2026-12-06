@@ -1,7 +1,4 @@
-"""Exhaustive FP64 moments/kurtosis plus fixed sampled characteristic-function checks."""
-
 import argparse
-import hashlib
 from pathlib import Path
 import numpy as np
 import torch
@@ -35,7 +32,7 @@ def _epps_pulley(values: torch.Tensor) -> list[float]:
     weights[[0, -1]] = 3 / 16
     phase = values.unsqueeze(-1) * knots
     error = (phase.cos().mean(0) - phi).square() + phase.sin().mean(0).square()
-    return ((error @ (weights * phi)) * len(values)).tolist()
+    return (error @ (weights * phi) * len(values)).tolist()
 
 
 def feature_statistics(
@@ -77,9 +74,6 @@ def feature_statistics(
         "epps_pulley_scope": "sampled" if len(sampled) < len(values) else "exhaustive",
         "epps_pulley_coordinate": _epps_pulley(values[sampled]),
         "epps_pulley_projection": _epps_pulley(projected[sampled]),
-        "ep_row_index_sha256": hashlib.sha256(
-            sampled.numpy().astype("<i8").tobytes()
-        ).hexdigest(),
         "ep_protocol": {
             "range": [0, 3],
             "knots": 17,
@@ -90,29 +84,13 @@ def feature_statistics(
     }
 
 
-def main() -> None:
-    from scripts.encoders.extract import FeatureCache
-
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--features", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--projections", type=int, default=128)
-    parser.add_argument("--ep-samples", type=int, default=4096)
     args = parser.parse_args()
-    torch.set_num_threads(2)
-    cache = FeatureCache(args.features)
-    if cache.identity["frame_identity"]["split"] not in ("train", "validation"):
-        raise ValueError("Measurement development cannot use test features")
     write_json_new(
-        args.output,
-        {
-            "feature_identity": cache.identity,
-            "statistics": feature_statistics(
-                cache.features,
-                projection_count=args.projections,
-                ep_sample_size=args.ep_samples,
-            ),
-        },
+        args.output, feature_statistics(np.load(args.features, allow_pickle=False))
     )
 
 

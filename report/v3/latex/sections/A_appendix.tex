@@ -1,0 +1,117 @@
+
+\appendix
+
+
+\section{Extended design and protocols}
+\label{app:design}
+
+\subsection{Data and integrity rules}
+The PushT expert dataset~\citep{dinowm} contains 185 families of 101 noisy replays that share
+one initial simulator state. Episodes were split by whole family (90/5/5, seed 42) into
+167, 9, and 9 families (16{,}867, 909, and 909 episodes). Models see phase-0 frames (every fifth
+frame) at $96\times96$ and the intervening five-action blocks, totaling 433{,}896 training
+and 21{,}715 validation frames. Simulator state is used only for pose probes, task construction,
+and evaluation. The test split was never opened. Weights for A, B, C were selected by
+validation pose-probe error (grids of 2.5, 10, 40 for A and B, and 0.25, 1, 4 for C). D, E, F
+use the weight selected for A and B. Transforms, normalizers, and probes were fitted on
+training data. Encoders used batch 512 with two appearance-only views (color jitter, blur,
+noise) for 30{,}000 updates, with AdamW peak $5\times10^{-4}$, 1{,}000 warm-up updates, cosine
+decay, and float32 without TF32. A, B, C used encoder seeds 0 and 1 (seed 1 at the selected
+weight), while A$'$, D, E, F used seed 0.
+
+\begin{table}[h]
+  \centering\small
+  \caption{Reference excess kurtosis per coordinate, showing the population value and the value the
+  sliced-Wasserstein loss requests for a batch of 512 (mean order statistics). The batch value
+  is not an exact optimum of the loss. $^{a}$Along any direction.}
+  \label{tab:refs}
+  \begin{tabular}{@{}lrrl@{}}
+    \toprule
+    Target & Population & Batch 512 & Added \\
+    \midrule
+    Gaussian (A) & 0 & 0 & original \\
+    Product Laplace (B) & 3 & 2.37 & original \\
+    Elliptical Laplace (D)$^{a}$ & 3 & 2.37 & amendment \\
+    Product exponent 0.5 (E) & 22.2 & 11.7 & amendment \\
+    Product uniform (F) & $-1.2$ & $-1.2$ & amendment \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Predictor conditions}
+\label{app:predictors}
+
+\begin{table*}[t]
+  \centering\small
+  \caption{Predictor conditions. Both predictors use one seed per encoder, the same frozen
+  features (C through its saved whitening transform), the same action normalizer, and final
+  checkpoints only. DF processed about 204.8M window-samples and LEWM about 38.3M.}
+  \label{tab:predictors}
+  \begin{tabular}{@{}p{0.15\textwidth}p{0.39\textwidth}p{0.39\textwidth}@{}}
+    \toprule
+     & Diffusion Forcing (stochastic) & LEWM (deterministic) \\
+    \midrule
+    Architecture & causal transformer, width 256, 4 layers, 8 heads & AdaLN causal transformer, width 128, depth 6, 7.51M parameters \\
+    Tokens / inputs & [normalized 5-action block, next feature], 138-D & feature history + action embedding as condition \\
+    Objective & clean-token diffusion loss on actions and features, 1{,}000-level cosine schedule & next-feature MSE on teacher-forced 4-frame windows \\
+    Budget & 200{,}000 updates $\times$ batch 1{,}024 & 299{,}400 updates (100 epochs) $\times$ batch 128 \\
+    Learning rate & $5\times10^{-4}$, 2{,}500-update warm-up, then constant & $5\times10^{-5}$, 1\% warm-up, cosine to 0 (adapted schedule) \\
+    Ranking context & up to 5 observed frames & up to 3 (equal in 12 of 54 tasks) \\
+    Rollout history & full generated history & last 3 frames \\
+    Scoring & one draw (50 DDIM steps); mean of 8 draws & one evaluation-mode pass \\
+    Planner & guided diffusion, 16 plans & CEM, 300 samples $\times$ 30 iterations, 30 elites \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+
+The LEWM predictor follows the pinned upstream code of LeWorldModel~\citep{lewm},
+at native width 128 instead of 192. The upstream scheduler was ambiguous, so we adapted it to
+per-update stepping. Its SIGReg term is omitted because the encoders are frozen. The original
+DF runs (A, B, C at encoder seeds 0 and 1) used 50{,}000 updates. A, B, C seed 0 were continued
+to 200{,}000 with an unchanged recipe, and D, E, F were trained from initialization to
+200{,}000.
+
+\section{Extended results}
+\label{app:extended}
+
+\emph{Known-action prediction.} At one block, T-position error is above copy-last for all six
+DF models at 200{,}000 updates.
+
+\emph{DF single-draw ranking and noise.} For the original models (six 50k models), the
+pooled 25-action median ranged from 23 to 28 across eight single draws. One draw carries 10 to
+25\% repeatable candidate ordering, compared with 47 to 73\% for eight draws. For the six-arm
+models at 200{,}000 updates, the per-arm predicted-versus-true ordering correlation at one
+block with eight draws is A 0.34,
+B 0.31, F 0.31, E 0.13, C 0.05, D 0.04 (grouping noticed after the results). For LEWM at five
+blocks, the schema did not record predicted-distance versus physical-goal-distance correlation.
+This field is unavailable, not zero.
+
+\emph{Planning.} Paired family-bootstrap differences at 50{,}000 updates (9 families, 20{,}000
+draws) are A$-$C $+4.63$ points (95\% interval $-5.56$ to $+15.74$) and B$-$C $+2.78$
+($-3.70$ to $+8.33$). Among the six models at 200{,}000 updates, no model solves 34 tasks, and
+all six solve 2. With CEM, 11 to 60 of 5{,}400 executed action components per arm were clipped to
+the training action range, against none for DF at 200{,}000 updates.
+
+\emph{Prediction against execution.} In the open-loop diagnostic (Section~\ref{sec:followupresults}),
+no action was clipped, and actual feature distance still improved over the start in 33 of 54
+plans. In six-arm closed-loop planning at 200{,}000 updates, the planner's selected predicted
+terminal distance (squared latent distance, median over tasks of each task's median over ten
+replans) is 3.95 (A), 4.06 (B), 1.68 (C), 5.69 (D), 3.37 (E), and 3.42 (F). These feature
+distances are compared within arms only and cannot be compared with the physical distances in
+Table~\ref{tab:results}. Possible contributors (model error, guidance exploiting it,
+generated-action distribution, render-to-feature differences) were not separated.
+
+\emph{Encoder checks.} SIGReg arm A$'$ has coordinate kurtosis $-0.04$, projection $-0.02$, and
+probe error 0.533 (A has 0.465). C's random-projection kurtosis rises from 1.93 on training
+features to 3.0 on validation features.
+
+
+\section{Use of AI tools}
+\label{app:ai}
+
+AI assistants were used mainly to polish the language and wording of this report, to make the
+plots, and to write the LaTeX code and formatting. AI assistants were also used to help manage
+experiment code, manage code between the local and cloud GPU environments, and do code review.
+Codex and Claude Code were used to assist with coding and LaTeX preparation. GPT Image 2.5 was
+used to polish the visuals.

@@ -1,0 +1,34 @@
+
+\section{Evaluation}
+\label{sec:evaluation}
+
+All evaluations use the validation split. Ranking and
+planning use 54 tasks, six from each of nine episode families, paired across models, so counts
+out of 54 are not independent trials. One block is five actions. A sequence reaches the goal
+when pusher and T position are within 20\,px and T angle within $\pi/9$ of the goal state.
+
+\emph{Encoder checks.} On training features we report the median excess kurtosis over the 128
+coordinates and over 128 random directions, and a moment gate (largest |mean| $\le 0.1$,
+covariance eigenvalues in $[0.5,2]$). A frozen MLP probe decodes pusher and T pose (validation
+squared error over training-target variance).
+
+\emph{Known-action prediction.} Over 13{,}534 windows, the predictor receives two true context
+frames and the true future actions for 1, 2, 4, or 8 blocks, and each arm's probe decodes the
+prediction into pose. We compare feature and pose error with copy-last and with the probe on
+the true future feature. Feature errors are compared only within an arm.
+
+\emph{Fixed-pool ranking.} Each task has 68 candidate sequences of 25 actions, executed once in
+the simulator without any model. They are the recorded expert continuation, 63 recorded
+segments from other validation episodes, three noisy expert copies, and a hold sequence. The
+goal is the expert's state 1 or 2 blocks ahead, or the task goal image 5 blocks ahead.
+Candidates are scored by squared distance between predicted terminal and goal features. We
+report the expert's rank among the 64 recorded sequences (uninformative 32.5, preset top-10\%
+bar 6.4) and whether the closest of the 63 distractors reaches the goal. True terminal features
+give a reference.
+
+\emph{Closed-loop planning.} At each replan, the DF planner samples 16 five-block plans guided by
+the negative squared terminal feature distance, executes the first block of the closest plan,
+and replans for ten blocks without early stopping, with tasks and noise seeds shared across
+models. The LeWorldModel-style predictor plans with CEM on the same objective, tasks, and
+ten-block schedule (Appendix~\ref{app:predictors}). Models stay frozen, and we report success at
+any and at the final block.

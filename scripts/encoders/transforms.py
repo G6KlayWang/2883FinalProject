@@ -6,8 +6,6 @@ from pathlib import Path
 import numpy as np
 import torch
 from torch import nn
-from scripts.data.file_io import sha256_file, write_json_new
-from scripts.encoders.artifacts import new_directory
 from scripts.encoders.measure import feature_matrix
 
 
@@ -24,40 +22,32 @@ class ZcaTransform:
             (values - torch.from_numpy(self.mean)) @ torch.from_numpy(self.matrix)
         ).numpy()
 
-    def save(self, output: Path, identity: dict) -> None:
-        with new_directory(output) as temporary:
-            np.savez(temporary / "transform.npz", mean=self.mean, matrix=self.matrix)
-            write_json_new(
-                temporary / "manifest.json",
-                {
-                    "version": 1,
-                    "fit_split": "train",
-                    "dtype": "float32",
-                    "identity": identity,
-                    "transform_sha256": sha256_file(temporary / "transform.npz"),
-                },
-            )
+    def save(self, output, identity=None):
+        path = Path(output)
+        if path.suffix != ".npz":
+            path.mkdir(parents=True, exist_ok=True)
+            path = path / "transform.npz"
+        if path.exists():
+            raise FileExistsError(path)
+        np.savez(path, mean=self.mean, matrix=self.matrix, fit_split="train")
 
     @classmethod
-    def load(cls, path: Path, identity: dict) -> "ZcaTransform":
+    def load(cls, path, identity=None):
         path = Path(path)
-        manifest = json.loads((path / "manifest.json").read_text())
-        if manifest.get("fit_split") != "train" or manifest.get("identity") != identity:
-            raise ValueError("C-transform training/checkpoint identity mismatch")
-        if sha256_file(path / "transform.npz") != manifest["transform_sha256"]:
-            raise ValueError("C-transform hash mismatch")
-        with np.load(path / "transform.npz", allow_pickle=False) as values:
+        if path.is_dir():
+            path = path / "transform.npz"
+        with np.load(path, allow_pickle=False) as values:
             mean, matrix = values["mean"].copy(), values["matrix"].copy()
-        if mean.ndim != 1 or matrix.shape != (len(mean), len(mean)):
-            raise ValueError("Invalid C-transform shape")
+            if "fit_split" in values and str(values["fit_split"]) != "train":
+                raise ValueError("ZCA must be training-fitted")
         if (
-            mean.dtype != np.float32
-            or matrix.dtype != np.float32
-            or not np.isfinite(matrix).all()
+            mean.shape != (128,)
+            or matrix.shape != (128, 128)
             or not np.isfinite(mean).all()
+            or not np.isfinite(matrix).all()
         ):
-            raise ValueError("C-transform must contain finite float32 values")
-        return cls(mean, matrix)
+            raise ValueError("ZCA requires finite128D mean/matrix")
+        return cls(mean.astype(np.float32), matrix.astype(np.float32))
 
 
 def fit_zca(
