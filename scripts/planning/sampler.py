@@ -1,4 +1,4 @@
-"""Terminal visual-goal guidance adapted from pinned DF475e0bc; see DFNOTICE."""
+"""Terminal visual-goal guidance adapted from pinned Diffusion Forcing; see DFNOTICE."""
 
 from dataclasses import dataclass
 import torch

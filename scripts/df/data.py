@@ -4,9 +4,7 @@ from bisect import bisect_right
 from itertools import accumulate
 import numpy as np
 from scripts.data.loader import PreparedData, window_count, FRAMESKIP
-from scripts.encoders.artifacts import identity_digest
 from scripts.encoders.feature_cache import FeatureCache
-from scripts.encoders.frames import population_ids
 from scripts.encoders.transforms import ZcaTransform
 from scripts.df.normalization import ActionNormalizer
 
@@ -23,40 +21,22 @@ class SequenceDataset:
         horizon: int,
         stride: int = 1,
         transform: ZcaTransform | None = None,
-        transform_sha256: str | None = None
     ):
         window_count(1, horizon, stride)
-        split = cache.identity["frame_identity"]["split"]
+        split = cache.split
         if split not in ("train", "validation"):
-            raise ValueError("DF readiness keeps test rows closed")
-        cache.require_candidate(split)
-        frame = cache.identity["frame_identity"]
-        if (
-            frame["source"] != prepared.manifest["source"]
-            or frame["manifest_digest"] != identity_digest(prepared.manifest)
-            or frame["frame_policy"] != "phase0"
-        ):
-            raise ValueError("Feature source/manifest/phase0 population mismatch")
-        expected, _ = population_ids(prepared.manifest, split, "phase0")
-        if not np.array_equal(cache.ids, expected):
+            raise ValueError("Test rows remain closed")
+        if not np.array_equal(cache.ids, prepared.population(split)):
             raise ValueError(
-                "Feature rows/IDs differ from complete declared population"
+                "Feature rows differ from complete declared phase0 population"
             )
-        if cache.identity.get("effective_transform_sha256") is not None:
+        if cache.config.get("effective_transform", False):
             raise ValueError(
-                "Sequence adapter requires raw cache; refuses double transform"
+                "Sequence training requires raw caches; apply the saved C transform here exactly once"
             )
-        if (transform is None) != (transform_sha256 is None):
-            raise ValueError("Saved transform and exact manifest hash must be paired")
-        if normalizer.identity["source"] != prepared.manifest[
-            "source"
-        ] or normalizer.identity["manifest_digest"] != identity_digest(
-            prepared.manifest
-        ):
-            raise ValueError("Action normalizer source/manifest differs")
         self.prepared, self.cache, self.normalizer = prepared, cache, normalizer
         self.horizon, self.stride, self.split = horizon, stride, split
-        self.transform, self.transform_sha256 = transform, transform_sha256
+        self.transform = transform
         self.features = (
             transform.apply(cache.features) if transform is not None else cache.features
         )
@@ -87,14 +67,14 @@ class SequenceDataset:
         )
         self.actions.setflags(write=False)
         self.identity = {
-            "feature_manifest_sha256": cache.digest,
-            "normalizer_digest": normalizer.digest,
-            "transform_sha256": transform_sha256,
+            "split": split,
             "horizon": horizon,
             "stride": stride,
-            "split": split,
             "windows": len(self),
-            "sampling": "uniform-windows-drop-last",
+            "feature_dim": 128,
+            "arm": cache.config.get("arm"),
+            "effective_transform": transform is not None
+            or cache.config.get("effective_transform", False),
         }
 
     def __len__(self) -> int:

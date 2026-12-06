@@ -1,0 +1,53 @@
+
+\section{Results of the planned study}
+\label{sec:planned}
+
+All results here come from DF models trained for 50{,}000 updates, with two encoder seeds per
+arm and one DF and planner seed per model. The encoders differed as intended, but prediction
+and planning did not separate them.
+
+\begin{table}[t]
+  \centering\footnotesize
+  \setlength{\tabcolsep}{2.6pt}\renewcommand{\arraystretch}{0.94}
+  \caption{Planned study, DF at 50{,}000 updates, encoder seeds 0 and 1. Probe score is the
+  validation pose-probe error. Bold marks the best arm within each seed.}
+  \label{tab:planned}
+  \begin{tabular}{@{}ll*{6}{c}@{}}
+    \toprule
+     & & \multicolumn{2}{c}{\textbf{A} \armname{Gaussian}} & \multicolumn{2}{c}{\textbf{B} \armname{Laplace}} & \multicolumn{2}{c}{\textbf{C} \armname{VICReg}} \\
+    \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+     & Seed & 0 & 1 & 0 & 1 & 0 & 1 \\
+    \midrule
+    \grp{grpenc}{Encoder} & Coord.\ kurtosis & $-$0.12 & $-$0.12 & 2.20 & 2.19 & 0.18 & 0.16 \\
+     & Probe score & \best{0.465} & 0.491 & 0.494 & \best{0.476} & 0.522 & 0.534 \\
+    \midrule
+    \grp{grppred}{Prediction} & T error, 1 block & 0.33 & 0.35 & \best{0.31} & \best{0.33} & 0.39 & 0.38 \\
+     & Copy-last T, 1 block & 0.26 & 0.28 & 0.24 & 0.25 & 0.23 & 0.23 \\
+     & T error, 8 blocks & \best{0.75} & 0.77 & \best{0.75} & \best{0.72} & 0.82 & 0.81 \\
+    \midrule
+    \grp{grppred}{Ranking} & Rank, 1 block & \best{15.5} & \best{11.5} & 18.5 & 14.5 & 28 & 29 \\
+     & Rank, 2 blocks & 15.5 & 16 & \best{9} & \best{14} & 24 & 26.5 \\
+     & Rank, 5 blocks & 28 & \best{11} & \best{20.5} & 16 & 22 & 28.5 \\
+    \midrule
+    \grp{grppred}{Planning} & Solved, any block & 7 & \best{11} & 8 & 8 & \best{9} & 4 \\
+     & Solved, final block & 0 & \best{1} & 0 & \best{1} & \best{1} & 0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The regularizers produced the intended shape contrast (Table~\ref{tab:planned}). B reached a
+coordinate kurtosis of 2.20 against 2.37 requested at batch size 512, and whitened C a
+random-projection kurtosis of 1.93. All three pass the
+training-feature moment gate, but validation moments drift in every arm (largest mean offset
+0.15 to 0.40). Shape barely changed across the weight sweep. C has the highest pusher probe error, and A and B swap probe-score order between seeds
+(Table~\ref{tab:planned}).
+
+The predictor was weak for every arm. With true actions given, copying the last context
+feature beat the DF model on T position at 1, 2, and 4 blocks in all six runs. B's predicted
+T-position error is lower than A's by about as much as its true-feature error, and C's is the
+highest at every horizon.
+
+Closed-loop planning rarely succeeded and did not separate the arms. Only 47 of 324
+task-model pairs reached the goal at some block, and 3 at the final block. Paired family-bootstrap intervals for the differences
+include zero (A minus B is $+1.9$ points, 95\% interval $-6.5$ to $+11.1$) and condition on
+fixed models. With no arm separated, we started the follow-up.

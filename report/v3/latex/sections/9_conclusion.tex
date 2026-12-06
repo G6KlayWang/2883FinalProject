@@ -1,0 +1,27 @@
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+The six regularizers produced distinct feature shapes and also changed what the features keep.
+DF planning stayed at 4 to 11 of 54 without a reliable arm ordering. The LeWorldModel-style
+predictor improved candidate selection under different conditions and solved 0 to 6 of 54
+with CEM. No general advantage of the
+Gaussian target was established.
+
+\emph{Broader impact.} For frozen-encoder world models used in robot planning, our
+diagnostics suggest that the reliability of
+multi-step prediction deserves direct measurement, and that probe quality or feature-space goal
+distance alone can overstate readiness. In our open-loop diagnostic, predicted arrivals were
+consistently more optimistic than execution, which would be a safety concern in a physical
+system. The study uses only simulated
+data and involves no human subjects.
+
+\emph{Limitations.} Each arm in the six-arm comparison has one encoder seed and one
+predictor seed, and planning used one planner seed. The 54 paired tasks give limited independent
+evidence, and we computed no equivalence test. Shape is confounded with
+information and held-out moments, and D failed its moment gate. The deterministic predictor uses a
+different recipe (Appendix~\ref{app:predictors}) and planner. Arms D, E, F and the deterministic predictor were added after earlier results were
+known, and the validation split served for both weight selection and evaluation.
+
+\emph{Future work.} Next steps are a shared planner, matched predictor budgets, more
+seeds, and information-matched arms.

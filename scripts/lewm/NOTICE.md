@@ -5,9 +5,6 @@ prediction-projection design in this package are adaptations of the official
 LeWorldModel implementation:
 
 - Repository: https://github.com/lucas-maes/le-wm
-- Revision: `8edfeb336732b5f3ce7b8b210d0ba370a09e2cac`
-- Reference file: `module.py`, SHA-256
-  `0b258a9e8dc24c29fcb1e8c50a09ec78b8ea85aeb79e21dd8adf712396646620`
 - Copyright 2026 Lucas Maes
 - License: MIT
 

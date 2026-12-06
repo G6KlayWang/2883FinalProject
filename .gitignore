@@ -1,21 +1,43 @@
-# Local agent configuration and credentials
+# Local settings and credentials
 AGENTS.md
+.agents/
 .claude/
 .claude-flow/
 .env
 .env.*
 connection*.json
 *.pem
+.DS_Store
 
-# Python environments and generated artifacts
-__pycache__/
-*.py[cod]
-.venv/
-.cache/
+# Data, training outputs, and environments
 /data/
+/outputs/
+/prepared/
+/caches/
+/runs/
+/checkpoints/
 logs/
-checkpoints/
 *.h5
 *.h5.zst
+*.npy
+*.npz
+*.pt
+*.pth
 *.incomplete
 *.bundle
+.venv/
+__pycache__/
+*.py[cod]
+.cache/
+.pytest_cache/
+
+# Rebuildable report files
+report/**/build/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.xcp

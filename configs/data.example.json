@@ -1,0 +1,5 @@
+{
+  "hdf5": "data/pusht_expert_train.h5",
+  "splits": "prepared/splits.json",
+  "normalizer": "prepared/action-normalizer.json"
+}

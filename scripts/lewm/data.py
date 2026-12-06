@@ -21,7 +21,9 @@ def teacher_forced_batch(e0: torch.Tensor, tokens: torch.Tensor):
     if e0.ndim != 2 or e0.shape[-1] != 128:
         raise ValueError("Initial feature must have shape (batch,128)")
     if tokens.shape != (e0.shape[0], 3, 138):
-        raise ValueError("LEWM teacher forcing expects three (10-action,128-feature) tokens")
+        raise ValueError(
+            "LEWM teacher forcing expects three (10-action,128-feature) tokens"
+        )
     features = torch.cat((e0[:, None, :], tokens[:, :-1, 10:]), dim=1)
     actions = tokens[:, :, :10]
     targets = tokens[:, :, 10:]
@@ -52,7 +54,9 @@ class PackedWindows:
 
     def batch(self, indices: torch.Tensor | np.ndarray | list[int]):
         if not torch.is_tensor(indices):
-            indices = torch.as_tensor(indices, dtype=torch.long, device=self.feature_rows.device)
+            indices = torch.as_tensor(
+                indices, dtype=torch.long, device=self.feature_rows.device
+            )
         else:
             indices = indices.to(device=self.feature_rows.device, dtype=torch.long)
         if indices.ndim != 1 or indices.numel() == 0:
@@ -70,13 +74,27 @@ class PackedWindows:
 
 def pack_sequence_dataset(dataset) -> PackedWindows:
     """Validate horizon-3 lineage and precompute only compact per-window row IDs."""
-    if dataset.horizon != 3 or dataset.stride != 1 or dataset.split not in ("train", "validation"):
-        raise ValueError("LEWM requires horizon-3 stride-1 train/validation SequenceDataset")
-    if dataset.cache.identity["frame_identity"]["split"] != dataset.split:
+    if (
+        dataset.horizon != 3
+        or dataset.stride != 1
+        or dataset.split not in ("train", "validation")
+    ):
+        raise ValueError(
+            "LEWM requires horizon-3 stride-1 train/validation SequenceDataset"
+        )
+    if dataset.cache.split != dataset.split:
         raise ValueError("SequenceDataset split and feature-cache identity disagree")
-    if dataset.features.dtype != np.float32 or dataset.features.ndim != 2 or dataset.features.shape[1] != 128:
+    if (
+        dataset.features.dtype != np.float32
+        or dataset.features.ndim != 2
+        or dataset.features.shape[1] != 128
+    ):
         raise ValueError("LEWM cached features must remain float32 128D")
-    if dataset.actions.dtype != np.float32 or dataset.actions.ndim != 2 or dataset.actions.shape[1] != 10:
+    if (
+        dataset.actions.dtype != np.float32
+        or dataset.actions.ndim != 2
+        or dataset.actions.shape[1] != 10
+    ):
         raise ValueError("LEWM normalized outgoing actions must remain float32 10D")
 
     feature_parts = []
@@ -93,9 +111,14 @@ def pack_sequence_dataset(dataset) -> PackedWindows:
         action_parts.append(action_starts[:, None] + offsets[:3][None, :])
     feature_rows = np.concatenate(feature_parts, axis=0)
     action_rows = np.concatenate(action_parts, axis=0)
-    if feature_rows.shape != (len(dataset), 4) or action_rows.shape != (len(dataset), 3):
+    if feature_rows.shape != (len(dataset), 4) or action_rows.shape != (
+        len(dataset),
+        3,
+    ):
         raise ValueError("Packed window indices differ from SequenceDataset count")
-    if feature_rows.max(initial=-1) >= len(dataset.features) or action_rows.max(initial=-1) >= len(dataset.actions):
+    if feature_rows.max(initial=-1) >= len(dataset.features) or action_rows.max(
+        initial=-1
+    ) >= len(dataset.actions):
         raise ValueError("Packed window reaches outside its frozen cache/action arrays")
 
     return PackedWindows(
@@ -119,4 +142,6 @@ def verify_packed_alignment(dataset, packed: PackedWindows, indices: list[int]) 
         actual = packed.batch([index])
         for actual_tensor, expected_tensor in zip(actual, expected):
             if not torch.equal(actual_tensor.cpu(), expected_tensor.cpu()):
-                raise ValueError(f"Packed LEWM window differs from SequenceDataset at {index}")
+                raise ValueError(
+                    f"Packed LEWM window differs from SequenceDataset at {index}"
+                )

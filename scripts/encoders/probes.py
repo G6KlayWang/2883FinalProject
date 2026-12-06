@@ -6,8 +6,6 @@ from pathlib import Path
 import numpy as np
 import torch
 from torch import nn
-from scripts.data.file_io import sha256_file, write_json_new
-from scripts.encoders.artifacts import new_directory
 from scripts.encoders.config import validate_fields
 from scripts.encoders.pose import (
     pose_targets,
@@ -171,31 +169,25 @@ class FittedProbe:
                 output.append(self.scaling.decode(prediction).cpu().numpy())
         return np.concatenate(output)
 
-    def save(self, output: Path, identity: dict) -> None:
-        with new_directory(output) as temporary:
-            torch.save(
-                {
-                    "kind": self.kind,
-                    "scaling": self.scaling.__dict__,
-                    "parameters": (
-                        self.parameters
-                        if self.kind == "linear"
-                        else self.parameters.state_dict()
-                    ),
-                    "policy": self.policy,
-                    "curve": self.curve,
-                },
-                temporary / "probe.pt",
-            )
-            write_json_new(
-                temporary / "manifest.json",
-                {
-                    "version": 1,
-                    "identity": identity,
-                    "fit_split": "train",
-                    "probe_sha256": sha256_file(temporary / "probe.pt"),
-                },
-            )
+    def save(self, output, identity=None):
+        output = Path(output)
+        output.mkdir(parents=True, exist_ok=False)
+        torch.save(
+            {
+                "kind": self.kind,
+                "scaling": self.scaling.__dict__,
+                "parameters": (
+                    self.parameters
+                    if self.kind == "linear"
+                    else self.parameters.state_dict()
+                ),
+                "policy": self.policy,
+                "curve": self.curve,
+                "fit_split": "train",
+                "representation": identity,
+            },
+            output / "probe.pt",
+        )
 
 
 def _network(dim: int, policy: ProbePolicy) -> nn.Module:
@@ -287,14 +279,15 @@ def fit_mlp_probe(
     return FittedProbe("mlp", scaling, model, policy, curve)
 
 
-def load_probe(path: Path, identity: dict) -> FittedProbe:
+def load_probe(path: Path, identity=None) -> FittedProbe:
     path = Path(path)
-    metadata = json.loads((path / "manifest.json").read_text())
-    if metadata.get("identity") != identity or metadata.get("fit_split") != "train":
-        raise ValueError("Probe checkpoint/training identity mismatch")
-    if sha256_file(path / "probe.pt") != metadata["probe_sha256"]:
-        raise ValueError("Probe hash mismatch")
-    state = torch.load(path / "probe.pt", map_location="cpu", weights_only=False)
+    state = torch.load(
+        path / "probe.pt" if path.is_dir() else path,
+        map_location="cpu",
+        weights_only=False,
+    )
+    if state.get("fit_split", "train") != "train":
+        raise ValueError("Probe must be training-fitted")
     scaling = Scaling(**state["scaling"])
     parameters = state["parameters"]
     if state["kind"] == "mlp":
@@ -303,6 +296,10 @@ def load_probe(path: Path, identity: dict) -> FittedProbe:
         )
         parameters.load_state_dict(state["parameters"])
         parameters.eval().requires_grad_(False)
-    return FittedProbe(
+    result = FittedProbe(
         state["kind"], scaling, parameters, state["policy"], state["curve"]
     )
+    result.representation = state.get("representation")
+    if len(scaling.feature_mean) != 128 or scaling.target_variance.shape != (6,):
+        raise ValueError("Probe must decode128D features to six pose coordinates")
+    return result

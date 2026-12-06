@@ -1,11 +1,5 @@
-"""Deterministic action candidate construction for validation-only ranking."""
-
-import json
-
 import numpy as np
-
 from scripts.encoders.rng import keyed_seed
-
 
 SEED = 20261130
 NOISE_SCALES = (0.1, 0.3, 1.0)
@@ -22,7 +16,7 @@ def _outside_count(actions: np.ndarray, low: np.ndarray, high: np.ndarray) -> in
     return int(np.count_nonzero((actions < low) | (actions > high)))
 
 
-def build_candidate_manifest(
+def build_candidates(
     tasks: list[dict],
     validation_episode_ids: list[int],
     actions_by_episode: dict[int, np.ndarray],
@@ -172,11 +166,3 @@ def build_candidate_manifest(
         "noise_epsilon": "one keyed standard-normal (25,2) draw shared by all three scales",
         "tasks": task_records,
     }
-
-
-def candidate_bytes(record: dict) -> bytes:
-    """Canonical JSON bytes suitable for an immutable candidate-set digest."""
-    return (
-        json.dumps(record, sort_keys=True, separators=(",", ":"), allow_nan=False)
-        + "\n"
-    ).encode()

@@ -1,6 +1,6 @@
 """Four regularizers, with explicit batch/view reductions and isolated draws.
 
-SIGReg quadrature follows LeJEPA c293d291, univariate/epps_pulley.py:
+SIGReg quadrature follows LeJEPA reference implementation, univariate/epps_pulley.py:
 17 knots on [0,3], symmetric trapezoidal weights times exp(-t²/2), statistic × B.
 No distributed reduction is implemented: each run owns one full-batch GPU.
 """

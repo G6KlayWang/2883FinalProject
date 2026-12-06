@@ -1,0 +1,29 @@
+
+\section{Research goal and problem statement}
+\label{sec:problem}
+
+Latent world models plan with a visual encoder and a predictor that learns how features
+change under actions. A planner searches for actions whose predicted features approach the
+features of a goal image. The encoder may be pretrained and frozen~\citep{dinowm} or trained
+jointly with the predictor~\citep{lewm}. We study the frozen case. The planner's only notion of progress is a Euclidean distance in
+feature space, so the geometry of that space should matter. LeJEPA encourages features to follow an isotropic Gaussian distribution.
+Under its theoretical assumptions, this distribution is optimal for training probes on fixed features~\citep{lejepa}.
+\textbf{Our goal is to test whether the target shape of a frozen encoder's feature
+distribution changes action-conditioned latent prediction and goal-image planning} on the PushT pushing task.\footnote{Code and experiments are available at\\ \url{https://github.com/G6KlayWang/2883FinalProject}.}
+
+The question is open because LeJEPA's analysis covers only the bias and variance of
+probes. It does not address dynamics prediction, diffusion in feature space, or goal distances. A diffusion predictor adds the same amount of noise to every feature
+direction, so how clearly each direction stands out from that noise can depend on its variance alone.
+
+Four challenges shape the study. (i) A regularizer may not reach its target, so the achieved
+distribution must be measured. (ii) Changing the target can change what the encoder keeps,
+which confounds shape with information. (iii) A planning failure can come from the predictor,
+the goal metric, or the planner, so the stages must be evaluated separately with a control.
+(iv) Held-out data come from only nine episode families. Challenge
+(iii) matters here. On true future features, the goal distance picks a goal-reaching
+sequence in up to 48 of 54 tasks one block ahead, while on features predicted by our Diffusion Forcing models it picks sequences
+that end about as far from the goal as a random pick (Figure~\ref{fig:failure}).
+
+\emph{Scope.} We study PushT with frozen 128-dimensional encoders and one shared configuration
+per predictor family. Evaluation uses the validation split, leaving the test split unopened.
+The six-arm comparison uses one encoder seed per arm.

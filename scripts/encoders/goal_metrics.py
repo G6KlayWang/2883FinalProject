@@ -1,6 +1,3 @@
-"""Fixed-pair, tie-aware goal metrics; diagnostics never enter weight selection."""
-
-import hashlib
 import numpy as np
 
 
@@ -19,8 +16,8 @@ def average_ranks(values: np.ndarray) -> np.ndarray:
 def _spearman(first: np.ndarray, second: np.ndarray) -> float | None:
     if len(first) < 2:
         return None
-    a, b = average_ranks(first), average_ranks(second)
-    a, b = a - a.mean(), b - b.mean()
+    a, b = (average_ranks(first), average_ranks(second))
+    a, b = (a - a.mean(), b - b.mean())
     denominator = np.sqrt(np.sum(a * a) * np.sum(b * b))
     return float(np.sum(a * b) / denominator) if denominator > 0 else None
 
@@ -46,14 +43,7 @@ def goal_correlations(
     distance = np.linalg.norm(
         features[first].astype(np.float64) - features[second], axis=1
     )
-    report = {
-        "seed": seed,
-        "pairs": pairs,
-        "split": split,
-        "pair_sha256": hashlib.sha256(
-            np.column_stack((first, second)).astype("<i8").tobytes()
-        ).hexdigest(),
-    }
+    report = {"seed": seed, "pairs": pairs, "split": split}
     for name, columns, mask in [
         ("T_position", slice(0, 2), np.ones(pairs, dtype=bool)),
         ("T_angle", slice(2, 4), np.ones(pairs, dtype=bool)),

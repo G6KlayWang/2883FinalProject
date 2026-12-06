@@ -1,0 +1,24 @@
+
+\section{Relationship to prior work}
+\label{sec:prior}
+
+\emph{Gaussian feature targets.} LeJEPA regularizes encoder features toward an isotropic
+Gaussian target with SIGReg and argues that, under its assumptions about downstream probes,
+this target is optimal~\citep{lejepa}. We keep the frozen-encoder setting and test the claim in
+prediction and planning, which fall outside that argument. Rectified
+LpJEPA~\citep{lpjepa} matches features to rectified generalized-Gaussian distributions.
+We adapt that idea to an unrectified product-Laplace target and implement every shape target
+with one sliced-Wasserstein loss in which only the target sampler changes. VICReg's
+objective includes variance and covariance regularizer terms~\citep{vicreg}. Our moments-only
+control uses those two terms without a shape target.
+
+\emph{Latent world models and planning.} DINO-WM plans toward goal images in the feature
+space of a frozen pretrained encoder and supplies the PushT data we use~\citep{dinowm}.
+Diffusion Forcing trains sequence models in which each token has its own noise level and
+supports guided planning~\citep{diffusionforcing}. We use it for our main predictor and planner.
+LeWorldModel trains an encoder with SIGReg jointly with an action-conditioned predictor
+end to end~\citep{lewm}. We borrow its predictor and train it on our frozen features.
+
+\emph{How this work differs.} We hold the encoder architecture, data, and budget fixed, vary the
+regularizer, measure the achieved distribution, and evaluate prediction, ranking, and planning
+as separate stages with a true-feature reference. Building the best planner is out of scope.

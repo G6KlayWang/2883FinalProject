@@ -18,7 +18,9 @@ def sliding_rollout(
     of the newest real context feature and continues through the forecast.
     """
     if isinstance(model, torch.nn.Module) and model.training:
-        raise ValueError("LeWM rollout requires model.eval() so BatchNorm/dropout are frozen")
+        raise ValueError(
+            "LeWM rollout requires model.eval() so BatchNorm/dropout are frozen"
+        )
     if initial_features.ndim != 3 or initial_features.shape[-1] != 128:
         raise ValueError("Initial context must be (batch,1..3,128)")
     if not 1 <= initial_features.shape[1] <= 3:
@@ -26,7 +28,11 @@ def sliding_rollout(
     batch = initial_features.shape[0]
     if observed_actions.shape != (batch, initial_features.shape[1] - 1, 10):
         raise ValueError("Observed context actions must join adjacent context features")
-    if future_actions.ndim != 3 or future_actions.shape[0] != batch or future_actions.shape[2] != 10:
+    if (
+        future_actions.ndim != 3
+        or future_actions.shape[0] != batch
+        or future_actions.shape[2] != 10
+    ):
         raise ValueError("Future action blocks must be (batch,horizon,10)")
     if future_actions.shape[1] < 1:
         raise ValueError("At least one future action block is required")

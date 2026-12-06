@@ -1,0 +1,30 @@
+
+\section{Follow-up investigation}
+\label{sec:followup}
+
+The follow-up asked three questions in turn. We label each item as an ablation, a control, a
+diagnostic, or an extension, and none is a controlled causal test.
+
+\emph{Is the encoder the problem?} As an \emph{ablation} of the target, we added three arms
+with the same sliced-Wasserstein loss and stronger shape contrasts. D uses an elliptical
+Laplace target, E a heavy-tailed product target (generalized Gaussian with exponent 0.5), and
+F a product uniform target. As a \emph{control}, a true-feature selection check picks the
+recorded candidate whose actual terminal feature is closest to the goal.
+
+\emph{Why does DF perform poorly?} The \emph{diagnostics} ranked the fixed candidate pool
+(Section~\ref{sec:evaluation}) with predicted and true terminal features and added two tests.
+The short-horizon test also ranked at 5 and 10 actions. At 5 actions the predictor sees only
+real frames, so this asks whether weak ranking needs errors to build up over a long rollout.
+The sampler test averaged each candidate's predicted distance over eight draws before ranking.
+An open-loop test compared each plan's predicted and executed terminal features.
+
+\emph{Training longer.} As an \emph{extension}, we continued the seed-0 A, B, C predictors
+from 50{,}000 to 200{,}000 updates with the same recipe and trained D, E, F to 200{,}000.
+
+\emph{Does a different predictor change prediction and ranking?} Because the diagnostics and
+longer training left predicted rankings weak (Section~\ref{sec:followupresults}), we tested a
+deterministic predictor adapted from LeWorldModel~\citep{lewm} as an \emph{extension}. It
+maps the last three features and actions to the next feature. We trained it on the same frozen
+features, evaluated it on the same prediction and ranking benchmarks, and later planned with it
+using CEM. These observations motivated the test. The two predictors differ in width, objective, budget,
+and context length (Appendix~\ref{app:predictors}).

@@ -1,0 +1,42 @@
+\documentclass[sigconf,nonacm,pbalance]{acmart}
+
+\settopmatter{printacmref=false,printccs=false,printfolios=true}
+\citestyle{acmauthoryear}
+\bibliographystyle{ACM-Reference-Format}
+
+\title{Does Feature-Distribution Shape Matter for Frozen-Encoder World Models? A Study on PushT}
+\author{Charles Wang}
+\email{charleswang1@g.harvard.edu}
+\renewcommand{\shortauthors}{Charles Wang}
+\usepackage{colortbl}
+\definecolor{lewmbg}{gray}{0.93}
+\definecolor{grpenc}{HTML}{2E7D73}
+\definecolor{grppred}{HTML}{B5541C}
+\newcommand{\grp}[2]{\textcolor{#1}{\textbf{#2}}}
+\newcommand{\best}[1]{\textbf{#1}}
+\newcommand{\armname}[1]{{\scriptsize\textcolor{darkgray}{#1}}}
+
+\begin{document}
+\begin{abstract}
+  \input{sections/0_abstract.tex}
+\end{abstract}
+\maketitle
+
+\input{sections/1_problem.tex}
+\input{sections/2_prior.tex}
+\input{sections/3_method.tex}
+\input{sections/4_evaluation.tex}
+\input{sections/5_planned.tex}
+\input{sections/6_followup.tex}
+\input{sections/7_followup_results.tex}
+\input{sections/8_discussion.tex}
+\input{sections/9_conclusion.tex}
+
+\clearpage
+\typeout{PUSHT-MAIN-BODY-PAGES: \number\numexpr\value{page}-1\relax}
+\bibliography{references}
+
+\clearpage
+\appendix
+\input{sections/A_appendix.tex}
+\end{document}

@@ -1,45 +1,33 @@
-"""Dataset-pinned simulator loading and episode-prefix initialization only."""
+"""Load an explicitly supplied simulator source and replay episode prefixes."""
 
-from pathlib import Path
 import importlib
-import importlib.metadata
-import json
 import os
+from pathlib import Path
 import sys
+import types
 import numpy as np
-from scripts.data.file_io import sha256_file
-
-PIN = json.loads(Path(__file__).with_name("simulator-source.json").read_text())
 
 
-def simulator_class(source_root: Path):
-    root = source_root.resolve()
-    for name, digest in PIN["files"].items():
-        if sha256_file(root / name) != digest:
-            raise ValueError("Pinned simulator source changed: " + name)
-    for name, version in PIN["dependencies"].items():
-        if importlib.metadata.version(name) != version:
-            raise ValueError("Simulator dependency differs: " + name)
-    # Only the four verified modules are loaded. Upstream package initialization
-    # imports unrelated training integrations and is deliberately not installed.
-    for directory in (
+def simulator_class(source_root):
+    root = Path(source_root).resolve()
+    for name in (
         "stable_worldmodel",
-        "stable_worldmodel/envs",
-        "stable_worldmodel/envs/pusht",
+        "stable_worldmodel.envs",
+        "stable_worldmodel.envs.pusht",
     ):
-        if (root / directory / "__init__.py").exists():
-            raise ValueError("Simulator source must be the verified namespace subset")
-    existing = sys.modules.get("stable_worldmodel")
-    if existing is not None and list(existing.__path__) != [
-        str(root / "stable_worldmodel")
-    ]:
-        raise ValueError("A different stable_worldmodel package is already imported")
+        directory = root / Path(*name.split("."))
+        if not directory.is_dir():
+            raise FileNotFoundError(directory)
+        existing = sys.modules.get(name)
+        if existing is not None and list(existing.__path__) != [str(directory)]:
+            raise ValueError("A different simulator source is already imported")
+        if existing is None:
+            module = types.ModuleType(name)
+            module.__path__ = [str(directory)]
+            sys.modules[name] = module
     os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
     os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
     os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
-    if str(root) not in sys.path:
-        sys.path.insert(0, str(root))
-    importlib.import_module("stable_worldmodel.utils")
     return importlib.import_module("stable_worldmodel.envs.pusht.env").PushT
 
 

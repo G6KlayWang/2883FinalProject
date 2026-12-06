@@ -1,0 +1,90 @@
+
+\section{Follow-up results}
+\label{sec:followupresults}
+
+\emph{Encoders.} E and F came close to the kurtosis their loss requests at batch size 512
+(11.7 and $-1.2$). D was heavy-tailed along coordinates and sampled directions, overshot its
+target of 3, and failed the moment gate (five covariance eigenvalues above 2, maximum 3.34). D was kept unwhitened, so its results mix shape, covariance, and information. D has the
+highest T probe error and C the highest pusher probe error, and C and D have the weakest
+true-feature picks (Table~\ref{tab:results}), so the encoders also differ in what they keep.
+
+\emph{DF diagnostics.} On true features, goal distance ranks the expert first in 53 or 54 of
+54 tasks for every arm and horizon. With predicted features, the six 50k models already failed at
+the first block. At 5 actions, predicted from real frames only, the pooled single-draw median
+expert rank was 24, far from the 6.4 bar, so the
+predictor could not reliably identify the expert even before errors could build up. Averaging
+eight draws helped modestly (24 to 21, 20.5 to 16, and 27 to 21 at 5, 10, and 25 actions). In the open-loop test on the 50k models (nine tasks each),
+every executed plan ended farther from the goal in feature space than its prediction (54 of
+54).
+
+\begin{table*}[t]
+  \centering\footnotesize
+  \setlength{\tabcolsep}{3.6pt}\renewcommand{\arraystretch}{0.94}
+  \caption{Six-arm results (seed 0) for Diffusion Forcing at 200{,}000 updates (DF) and the
+  LeWorldModel-style predictor (LeWM, shaded). Errors are normalized pose errors under known
+  actions, and feature ratio is feature error over copy-last. Rank and picks are defined in
+  Section~\ref{sec:evaluation}. True-feature picks use no predictor. Recipes
+  (Table~\ref{tab:predictors}) and planners (DF guided diffusion, LeWM CEM) differ. Final distance
+  is a median over tasks. Bold marks the best arm per predictor, and D$^\dagger$ failed the moment gate.}
+  \label{tab:results}
+  \begin{tabular}{@{}ll*{6}{c>{\columncolor{lewmbg}}c}@{}}
+    \toprule
+     & & \multicolumn{6}{c}{Planned arms} & \multicolumn{6}{c}{Follow-up arms} \\
+    \cmidrule(lr){3-8}\cmidrule(l){9-14}
+     & & \multicolumn{2}{c}{\textbf{A} \armname{Gaussian}} & \multicolumn{2}{c}{\textbf{B} \armname{Laplace}} & \multicolumn{2}{c}{\textbf{C} \armname{VICReg}} & \multicolumn{2}{c}{\textbf{D$^\dagger$} \armname{Ell.\ Laplace}} & \multicolumn{2}{c}{\textbf{E} \armname{Exp.\ 0.5}} & \multicolumn{2}{c}{\textbf{F} \armname{Uniform}} \\
+    \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}\cmidrule(lr){13-14}
+     & & \armname{DF} & \multicolumn{1}{c}{\armname{LeWM}} & \armname{DF} & \multicolumn{1}{c}{\armname{LeWM}} & \armname{DF} & \multicolumn{1}{c}{\armname{LeWM}} & \armname{DF} & \multicolumn{1}{c}{\armname{LeWM}} & \armname{DF} & \multicolumn{1}{c}{\armname{LeWM}} & \armname{DF} & \multicolumn{1}{c}{\armname{LeWM}} \\
+    \midrule
+    \grp{grpenc}{Encoder} & Kurtosis, coord.\ / proj. & \multicolumn{2}{c}{$-$0.12 / $-$0.04} & \multicolumn{2}{c}{2.20 / $-$0.05} & \multicolumn{2}{c}{0.18 / 1.93} & \multicolumn{2}{c}{5.07 / 5.09} & \multicolumn{2}{c}{11.84 / 0.32} & \multicolumn{2}{c}{$-$1.19 / $-$0.06} \\
+     & Probe error, T / pusher & \multicolumn{2}{c}{0.22 / \best{0.21}} & \multicolumn{2}{c}{0.20 / 0.24} & \multicolumn{2}{c}{0.18 / 0.42} & \multicolumn{2}{c}{0.36 / 0.35} & \multicolumn{2}{c}{0.26 / 0.28} & \multicolumn{2}{c}{\best{0.17} / 0.26} \\
+     & True-feature pick, 1/2/5 & \multicolumn{2}{c}{47 / \best{33} / \best{21}} & \multicolumn{2}{c}{\best{48} / 32 / 20} & \multicolumn{2}{c}{31 / 23 / 20} & \multicolumn{2}{c}{36 / 31 / 18} & \multicolumn{2}{c}{46 / 30 / 20} & \multicolumn{2}{c}{43 / \best{33} / 20} \\
+    \midrule
+    \grp{grppred}{Prediction} & T error, 1 block & 0.31 & 0.30 & 0.29 & 0.28 & 0.30 & 0.36 & 0.47 & 0.51 & 0.33 & 0.29 & \best{0.27} & \best{0.21} \\
+     & T error, 8 blocks & \best{0.70} & 0.72 & 0.74 & 0.68 & 0.72 & 0.75 & 0.87 & 0.89 & 0.71 & \best{0.62} & 0.72 & 0.68 \\
+     & Pusher error, 1 block & \best{0.32} & \best{0.21} & 0.33 & 0.24 & 0.44 & 0.45 & 0.45 & 0.40 & 0.35 & 0.30 & 0.34 & 0.24 \\
+     & Pusher error, 8 blocks & 0.59 & 0.33 & 0.60 & \best{0.31} & \best{0.58} & 0.51 & 0.59 & 0.50 & 0.60 & 0.38 & 0.64 & 0.35 \\
+     & Feature ratio, 1 block & \best{1.01} & \best{0.38} & 1.05 & 0.43 & 1.31 & 0.86 & 1.10 & 0.67 & 1.08 & 0.51 & 1.06 & 0.44 \\
+     & Feature ratio, 8 blocks & 1.00 & \best{0.78} & 1.02 & 0.86 & 1.04 & 0.88 & \best{0.88} & 0.82 & 0.98 & 0.87 & 1.02 & 0.85 \\
+    \midrule
+    \grp{grppred}{Ranking} & Expert rank, 1 block & 19.5 & \best{2} & \best{16} & \best{2} & 28 & 25 & 20 & 23.5 & 19.5 & 4 & 18.5 & 3 \\
+     & Expert rank, 2 blocks & 8.5 & \best{2} & 13 & \best{2} & 30 & 30 & 25 & 17.5 & 27 & 7 & \best{7.5} & 3 \\
+     & Expert rank, 5 blocks & 24 & \best{2} & \best{15} & 3.5 & 34 & 25 & 26 & 31 & 22.5 & 26.5 & 16 & 4.5 \\
+     & Pick of 54, 1 block & 7 & \best{33} & \best{12} & 31 & 5 & 11 & 5 & 11 & 3 & 22 & 4 & 25 \\
+     & Pick of 54, 2 blocks & 2 & 19 & 2 & \best{20} & \best{3} & 5 & 2 & 6 & 1 & 8 & \best{3} & 16 \\
+     & Pick of 54, 5 blocks & 3 & \best{11} & 3 & 7 & 2 & 3 & 1 & 5 & 1 & 5 & \best{4} & 7 \\
+    \midrule
+    \grp{grppred}{Planning} & Solved of 54, any block & 9 & \best{6} & 7 & 5 & \best{10} & 3 & 9 & 0 & 8 & 2 & 8 & 4 \\
+     & Solved of 54, final block & 0 & \best{2} & 0 & 0 & \best{2} & 0 & 0 & 0 & 1 & 0 & 0 & 0 \\
+     & Final distance, px & \best{107} & 224 & 124 & 220 & 145 & \best{201} & 118 & 253 & 129 & 215 & 110 & 238 \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\emph{Longer training.} Training to 200{,}000 updates improved known-action T position in all
+twelve A, B, C arm-horizon cells, but it gave no clear gain in ranking or planning
+(Tables~\ref{tab:planned} and~\ref{tab:results}). Planning went from 24 to 26 of 162 task-model pairs, with 15 gained and 13 lost. Planning at 200{,}000
+updates shows no reliable arm ordering.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fixed_pool_selection.pdf}
+  \caption{Goal-reaching picks of 54 one block (5 actions) ahead, chosen from 63 recorded
+  sequences by goal distance on true features (reference), Diffusion Forcing predictions
+  (8-draw mean), or LeWorldModel-style predictions. Table~\ref{tab:results} gives these
+  values and the 2- and 5-block picks.}
+  \Description{Dot plot with one row per encoder arm (A to F) and the number of 54
+  tasks with a goal-reaching pick on the horizontal axis. True-feature picks lie between 31 and
+  48, deterministic-predictor picks between 11 and 33, and Diffusion Forcing picks between 3
+  and 12.}
+  \label{fig:failure}
+\end{figure}
+
+\emph{LeWorldModel-style predictor.} Under known actions, its feature error is below copy-last in
+every arm and horizon (Table~\ref{tab:results}). Its pusher error is below copy-last in 23 of 24
+cells, but its T-position error one block ahead stays above copy-last in five arms. Its
+one-block picks reach the goal in 11 to 33 tasks, compared with 3 to 12 for DF at 200{,}000
+updates and 31 to 48 for the true-feature reference (Table~\ref{tab:results}, Figure~\ref{fig:failure}). A low expert
+rank does not imply good ordering of all candidates. Picks fall with horizon, and at five blocks the median correlation between predicted and
+true candidate distances is 0.11 or less in every arm. With CEM it
+solves 0 to 6 of 54 tasks at any block and 0 to 2 at the final block. The predictors use different recipes and planners, so these comparisons do not isolate the effect of feature-distribution shape
+and may reflect the model change.

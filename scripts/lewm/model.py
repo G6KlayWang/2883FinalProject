@@ -5,15 +5,23 @@ from torch import nn
 import torch.nn.functional as F
 
 
-def modulate(value: torch.Tensor, shift: torch.Tensor, scale: torch.Tensor) -> torch.Tensor:
+def modulate(
+    value: torch.Tensor, shift: torch.Tensor, scale: torch.Tensor
+) -> torch.Tensor:
     return value * (1 + scale) + shift
 
 
 class Embedder(nn.Module):
     """The upstream Conv1d action patch embedder and two-layer MLP."""
 
-    def __init__(self, *, input_dim: int = 10, smoothed_dim: int = 10,
-                 emb_dim: int = 128, mlp_scale: int = 4):
+    def __init__(
+        self,
+        *,
+        input_dim: int = 10,
+        smoothed_dim: int = 10,
+        emb_dim: int = 128,
+        mlp_scale: int = 4
+    ):
         super().__init__()
         self.patch_embed = nn.Conv1d(input_dim, smoothed_dim, kernel_size=1, stride=1)
         self.embed = nn.Sequential(
@@ -34,7 +42,7 @@ class Attention(nn.Module):
         super().__init__()
         inner = heads * dim_head
         self.heads = heads
-        self.scale = dim_head ** -0.5
+        self.scale = dim_head**-0.5
         self.dropout = dropout
         self.norm = nn.LayerNorm(dim)
         self.to_qkv = nn.Linear(dim, inner * 3, bias=False)
@@ -76,8 +84,9 @@ class FeedForward(nn.Module):
 
 
 class ConditionalBlock(nn.Module):
-    def __init__(self, dim: int, heads: int, dim_head: int, mlp_dim: int,
-                 dropout: float):
+    def __init__(
+        self, dim: int, heads: int, dim_head: int, mlp_dim: int, dropout: float
+    ):
         super().__init__()
         self.attn = Attention(dim, heads, dim_head, dropout)
         self.mlp = FeedForward(dim, mlp_dim, dropout)
@@ -88,9 +97,9 @@ class ConditionalBlock(nn.Module):
         nn.init.constant_(self.adaLN_modulation[-1].bias, 0)
 
     def forward(self, values: torch.Tensor, condition: torch.Tensor) -> torch.Tensor:
-        shift_a, scale_a, gate_a, shift_m, scale_m, gate_m = (
-            self.adaLN_modulation(condition).chunk(6, dim=-1)
-        )
+        shift_a, scale_a, gate_a, shift_m, scale_m, gate_m = self.adaLN_modulation(
+            condition
+        ).chunk(6, dim=-1)
         values = values + gate_a * self.attn(
             modulate(self.norm1(values), shift_a, scale_a), causal=True
         )
@@ -102,23 +111,47 @@ class ConditionalBlock(nn.Module):
 class ARPredictor(nn.Module):
     """Three-position causal transformer with action-conditioned AdaLN-zero."""
 
-    def __init__(self, *, num_frames: int = 3, input_dim: int = 128,
-                 hidden_dim: int = 128, output_dim: int = 128, depth: int = 6,
-                 heads: int = 16, dim_head: int = 64, mlp_dim: int = 2048,
-                 dropout: float = 0.1, emb_dropout: float = 0.0):
+    def __init__(
+        self,
+        *,
+        num_frames: int = 3,
+        input_dim: int = 128,
+        hidden_dim: int = 128,
+        output_dim: int = 128,
+        depth: int = 6,
+        heads: int = 16,
+        dim_head: int = 64,
+        mlp_dim: int = 2048,
+        dropout: float = 0.1,
+        emb_dropout: float = 0.0
+    ):
         super().__init__()
         self.pos_embedding = nn.Parameter(torch.randn(1, num_frames, input_dim))
         self.dropout = nn.Dropout(emb_dropout)
-        self.input_proj = nn.Identity() if input_dim == hidden_dim else nn.Linear(input_dim, hidden_dim)
-        self.cond_proj = nn.Identity() if input_dim == hidden_dim else nn.Linear(input_dim, hidden_dim)
+        self.input_proj = (
+            nn.Identity()
+            if input_dim == hidden_dim
+            else nn.Linear(input_dim, hidden_dim)
+        )
+        self.cond_proj = (
+            nn.Identity()
+            if input_dim == hidden_dim
+            else nn.Linear(input_dim, hidden_dim)
+        )
         self.layers = nn.ModuleList(
             ConditionalBlock(hidden_dim, heads, dim_head, mlp_dim, dropout)
             for _ in range(depth)
         )
         self.norm = nn.LayerNorm(hidden_dim)
-        self.output_proj = nn.Identity() if hidden_dim == output_dim else nn.Linear(hidden_dim, output_dim)
+        self.output_proj = (
+            nn.Identity()
+            if hidden_dim == output_dim
+            else nn.Linear(hidden_dim, output_dim)
+        )
 
-    def forward(self, features: torch.Tensor, action_embeddings: torch.Tensor) -> torch.Tensor:
+    def forward(
+        self, features: torch.Tensor, action_embeddings: torch.Tensor
+    ) -> torch.Tensor:
         if features.ndim != 3 or features.shape[-1] != 128:
             raise ValueError("ARPredictor expects (batch,time,128) features")
         if action_embeddings.shape[:2] != features.shape[:2]:
